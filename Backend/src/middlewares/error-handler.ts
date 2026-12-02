@@ -2,6 +2,11 @@ import type { ErrorRequestHandler } from 'express'
 import { Prisma } from '../generated/prisma/client.js'
 import { HttpError } from '../utils/http-error.js'
 
+const redactConnectionSecrets = (message: string) =>
+  message
+    .replace(/postgres(?:ql)?:\/\/[^\s"'`]+/gi, '[redacted PostgreSQL URL]')
+    .replace(/\b(password|pass|pwd)\s*([=:])\s*([^\s,;]+)/gi, '$1$2[redacted]')
+
 export const errorHandler: ErrorRequestHandler = (error, _request, response, next) => {
   if (response.headersSent) {
     next(error)
@@ -70,6 +75,9 @@ export const errorHandler: ErrorRequestHandler = (error, _request, response, nex
 
   if (error instanceof Prisma.PrismaClientKnownRequestError) {
     console.error('Unhandled Prisma API error:', error.code)
+    if (error.code === 'P1011') {
+      console.error('Prisma TLS diagnostic:', redactConnectionSecrets(error.message))
+    }
   } else {
     console.error('Unhandled API error:', error instanceof Error ? error.name : 'UnknownError')
   }
