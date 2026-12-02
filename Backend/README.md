@@ -19,8 +19,9 @@ This is the separate Express and TypeScript API project. The frontend remains in
 
 - Set `NODE_ENV=production`, `CORS_ORIGIN` to the exact HTTPS frontend origin,
   `DATABASE_URL` with `sslmode=require` or stronger, and `RESUME_STORAGE_PATH`
-  to a private persistent mount. Production startup rejects missing CORS and
-  resume-storage configuration.
+  to a private persistent mount. For verified Supabase TLS, also set
+  `DATABASE_CA_CERT_BASE64` to the base64-encoded Supabase CA certificate.
+  Production startup rejects missing CORS and resume-storage configuration.
 - Set `TRUST_PROXY_HOPS` to the exact number of trusted reverse proxies in front
   of the API (leave at `0` when the API is directly exposed). This setting is
   used for client-IP rate limits; do not trust arbitrary forwarded headers.
@@ -48,9 +49,12 @@ This is the separate Express and TypeScript API project. The frontend remains in
   approved.
 
 For Supabase, use the connection string supplied by the Supabase dashboard and
-retain its SSL setting (typically `sslmode=require`). A persistent backend can
-use a direct or session-pooled connection as appropriate; avoid a transaction
-pooler URL for Prisma migration commands.
+retain its SSL setting (typically `sslmode=require`). To verify the server
+certificate, download the CA certificate from **Database Settings → SSL
+Configuration**, base64-encode it, and set `DATABASE_CA_CERT_BASE64`. The runtime
+uses that CA while verifying the certificate and hostname. A persistent backend
+can use a direct or session-pooled connection as appropriate; avoid a
+transaction pooler URL for Prisma migration commands.
 
 ## Admin job endpoints
 

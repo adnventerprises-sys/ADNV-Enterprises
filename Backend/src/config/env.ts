@@ -13,6 +13,7 @@ const envSchema = z.object({
   CORS_ORIGIN: z.string().url().default('http://localhost:5173'),
   TRUST_PROXY_HOPS: z.coerce.number().int().min(0).max(5).default(0),
   JWT_SECRET: z.string().min(32),
+  DATABASE_CA_CERT_BASE64: optionalValue(z.string().min(1)),
   RESUME_STORAGE_PATH: z.string().min(1).default('./storage/resumes'),
   SMTP_HOST: optionalValue(z.string().min(1)),
   SMTP_PORT: optionalValue(z.coerce.number().int().positive()),
