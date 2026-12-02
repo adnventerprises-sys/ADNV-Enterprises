@@ -68,7 +68,11 @@ export const errorHandler: ErrorRequestHandler = (error, _request, response, nex
     return
   }
 
-  console.error('Unhandled API error:', error instanceof Error ? error.name : 'UnknownError')
+  if (error instanceof Prisma.PrismaClientKnownRequestError) {
+    console.error('Unhandled Prisma API error:', error.code)
+  } else {
+    console.error('Unhandled API error:', error instanceof Error ? error.name : 'UnknownError')
+  }
   response.status(500).json({
     error: { code: 'INTERNAL_SERVER_ERROR', message: 'An unexpected error occurred.' },
   })
