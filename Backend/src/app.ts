@@ -1,6 +1,6 @@
 import cors from 'cors'
 import express from 'express'
-import * as helmet from 'helmet'
+import helmet from 'helmet';
 import { rateLimit } from 'express-rate-limit'
 import { env } from './config/env.js'
 import { errorHandler } from './middlewares/error-handler.js'
@@ -38,7 +38,7 @@ if (env.TRUST_PROXY_HOPS > 0) {
   app.set('trust proxy', env.TRUST_PROXY_HOPS)
 }
 
-app.use(helmet.default())
+app.use(helmet())
 app.use(cors({ origin: env.CORS_ORIGIN }))
 
 const apiRateLimiter = rateLimit({
