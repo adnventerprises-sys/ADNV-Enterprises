@@ -1,0 +1,153 @@
+@import "tailwindcss";
+
+:root {
+  --color-primary: #102A43;
+  --color-secondary: #1769AA;
+  --color-bright-blue: #2788D8;
+  --color-accent: #F4A340;
+  --color-white: #FFFFFF;
+  --color-background: #F5F8FC;
+  --color-light-blue: #EAF3FC;
+  --color-text-dark: #172B4D;
+  --color-text-secondary: #64748B;
+  --color-border: #E2E8F0;
+  --color-success: #16A34A;
+  --color-error: #DC2626;
+}
+
+html[data-admin-theme='dark'] {
+  --color-primary: #e2e8f0;
+  --color-background: #0f172a;
+  --color-surface: #1e293b;
+  --color-text-dark: #e2e8f0;
+  --color-text-secondary: #94a3b8;
+  --color-border: #334155;
+  --color-light-blue: #1e3a5f;
+  color-scheme: dark;
+}
+
+#admin-dashboard .bg-primary {
+  background-color: #102a43;
+}
+
+@theme {
+  --color-primary: #102A43;
+  --color-secondary: #1769AA;
+  --color-bright-blue: #2788D8;
+  --color-accent: #F4A340;
+  --color-surface: #FFFFFF;
+  --color-background: #F5F8FC;
+  --color-light-blue: #EAF3FC;
+  --color-text-dark: #172B4D;
+  --color-text-secondary: #64748B;
+  --color-border: #E2E8F0;
+  --color-success: #16A34A;
+  --color-error: #DC2626;
+  --font-sans: "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-heading: "Plus Jakarta Sans", "Inter", system-ui, sans-serif;
+}
+
+@layer base {
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
+  }
+
+  html {
+    scroll-behavior: smooth;
+    font-family: var(--font-sans);
+    overflow-x: hidden;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+
+  body {
+    margin: 0;
+    overflow-x: hidden;
+    background-color: var(--color-background);
+    color: var(--color-text-dark);
+    font-family: var(--font-sans);
+    font-size: 1rem;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  ::selection {
+    background-color: var(--color-secondary);
+    color: var(--color-white);
+  }
+
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
+    font-family: var(--font-heading);
+    color: var(--color-primary);
+    font-weight: 700;
+    letter-spacing: -0.025em;
+    line-height: 1.22;
+  }
+
+  h1 {
+    font-size: clamp(2rem, 4vw, 3.125rem);
+  }
+
+  h2 {
+    font-size: clamp(1.5rem, 3vw, 2.25rem);
+  }
+
+  h3 {
+    font-size: clamp(1.125rem, 2vw, 1.375rem);
+    font-weight: 700;
+  }
+
+  p {
+    color: var(--color-text-secondary);
+    line-height: 1.65;
+  }
+}
+
+@layer utilities {
+  .container-app {
+    width: 100%;
+    max-width: 80rem;
+    margin-left: auto;
+    margin-right: auto;
+    padding-left: 1rem;
+    padding-right: 1rem;
+  }
+
+  @media (min-width: 640px) {
+    .container-app {
+      padding-left: 1.5rem;
+      padding-right: 1.5rem;
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .container-app {
+      padding-left: 2rem;
+      padding-right: 2rem;
+    }
+  }
+
+  .bg-grid-pattern {
+    background-image: radial-gradient(rgba(23, 105, 170, 0.08) 1px, transparent 1px);
+    background-size: 24px 24px;
+  }
+}

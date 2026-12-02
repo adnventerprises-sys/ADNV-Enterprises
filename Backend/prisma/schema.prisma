@@ -1,0 +1,570 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum UserRole {
+  CANDIDATE
+  EMPLOYER
+  ADMIN
+}
+
+enum Gender {
+  MALE
+  FEMALE
+  OTHER
+  PREFER_NOT_TO_SAY
+}
+
+enum CandidateExperienceType {
+  FRESHER
+  EXPERIENCED
+}
+
+enum CandidateStatus {
+  ACTIVE
+  INACTIVE
+  PENDING_VERIFICATION
+  PROFILE_INCOMPLETE
+  SUSPENDED
+}
+
+enum EmployerStatus {
+  ACTIVE
+  PENDING_VERIFICATION
+  INACTIVE
+  SUSPENDED
+  REJECTED
+}
+
+enum EmploymentType {
+  FULL_TIME
+  PART_TIME
+  CONTRACT
+  APPRENTICESHIP
+  TEMPORARY
+}
+
+enum WorkMode {
+  ON_SITE
+  HYBRID
+  REMOTE
+}
+
+enum SalaryType {
+  MONTHLY
+  ANNUAL
+  NEGOTIABLE
+}
+
+enum JobStatus {
+  DRAFT
+  PENDING_REVIEW
+  ACTIVE
+  PAUSED
+  CLOSED
+  REJECTED
+}
+
+enum ApplicationStatus {
+  NEW
+  UNDER_REVIEW
+  SHORTLISTED
+  INTERVIEW_SCHEDULED
+  SELECTED
+  REJECTED
+  WITHDRAWN
+}
+
+enum RequirementStatus {
+  SUBMITTED
+  PENDING_REVIEW
+  IN_PROGRESS
+  CANDIDATE_SOURCING
+  INTERVIEW_COORDINATION
+  COMPLETED
+  REJECTED
+  CLOSED
+}
+
+enum RequirementPriority {
+  NORMAL
+  URGENT
+}
+
+enum EnquiryType {
+  JOB_SEEKER
+  EMPLOYER
+  RECRUITMENT_SERVICES
+  GENERAL_ENQUIRY
+}
+
+enum EnquiryStatus {
+  NEW
+  IN_PROGRESS
+  AWAITING_RESPONSE
+  RESOLVED
+  CLOSED
+}
+
+enum CatalogStatus {
+  ACTIVE
+  INACTIVE
+}
+
+enum AdminTheme {
+  LIGHT
+  DARK
+  SYSTEM
+}
+
+enum AdminDefaultPage {
+  DASHBOARD
+  JOBS
+  APPLICATIONS
+  CANDIDATES
+}
+
+enum AdminSidebarMode {
+  EXPANDED
+  COLLAPSED
+}
+
+model User {
+  id              String           @id @default(uuid()) @db.Uuid
+  email           String           @unique @db.VarChar(320)
+  mobile          String?          @db.VarChar(32)
+  passwordHash    String           @db.VarChar(255)
+  role            UserRole
+  termsAcceptedAt DateTime?        @db.Timestamptz(6)
+  createdAt       DateTime         @default(now()) @db.Timestamptz(6)
+  updatedAt       DateTime         @updatedAt @db.Timestamptz(6)
+  candidateProfile CandidateProfile?
+  employerProfile  EmployerProfile?
+  adminProfile     AdminProfile?
+
+  @@map("users")
+}
+
+model CandidateProfile {
+  id                String                  @id @default(uuid()) @db.Uuid
+  userId            String                  @unique @db.Uuid
+  fullName          String                  @db.VarChar(200)
+  dateOfBirth       DateTime?               @db.Date
+  gender            Gender?
+  currentLocation   String                  @db.VarChar(200)
+  preferredLocation String?                 @db.VarChar(200)
+  careerObjective   String?                 @db.Text
+  experienceType    CandidateExperienceType @default(FRESHER)
+  status            CandidateStatus
+  skills            String[]                @default([])
+  resumeObjectKey   String?                 @unique @db.VarChar(512)
+  resumeFileName    String?                 @db.VarChar(255)
+  resumeContentType String?                 @db.VarChar(127)
+  resumeSizeBytes   Int?
+  createdAt         DateTime                @default(now()) @db.Timestamptz(6)
+  updatedAt         DateTime                @updatedAt @db.Timestamptz(6)
+  user              User                    @relation(fields: [userId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+  educations        CandidateEducation[]
+  experiences       CandidateExperience[]
+  settings          CandidateSettings?
+  applications      JobApplication[]
+  savedJobs         SavedJob[]
+
+  @@index([status])
+  @@index([currentLocation])
+  @@map("candidate_profiles")
+}
+
+model CandidateEducation {
+  id                 String           @id @default(uuid()) @db.Uuid
+  candidateProfileId String           @db.Uuid
+  qualification      String           @db.VarChar(200)
+  specialization     String?          @db.VarChar(200)
+  institution        String?          @db.VarChar(255)
+  university         String?          @db.VarChar(255)
+  graduationYear     String?          @db.VarChar(32)
+  score              String?          @db.VarChar(64)
+  createdAt          DateTime         @default(now()) @db.Timestamptz(6)
+  updatedAt          DateTime         @updatedAt @db.Timestamptz(6)
+  candidateProfile   CandidateProfile @relation(fields: [candidateProfileId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+
+  @@index([candidateProfileId])
+  @@map("candidate_educations")
+}
+
+model CandidateExperience {
+  id                 String           @id @default(uuid()) @db.Uuid
+  candidateProfileId String           @db.Uuid
+  companyName        String           @db.VarChar(255)
+  jobTitle           String           @db.VarChar(200)
+  employmentType     String           @db.VarChar(80)
+  startDate          String?          @db.VarChar(64)
+  endDate            String?          @db.VarChar(64)
+  responsibilities   String?          @db.Text
+  createdAt          DateTime         @default(now()) @db.Timestamptz(6)
+  updatedAt          DateTime         @updatedAt @db.Timestamptz(6)
+  candidateProfile   CandidateProfile @relation(fields: [candidateProfileId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+
+  @@index([candidateProfileId])
+  @@map("candidate_experiences")
+}
+
+model CandidateSettings {
+  id                         String           @id @default(uuid()) @db.Uuid
+  candidateProfileId         String           @unique @db.Uuid
+  emailNotifications         Boolean          @default(true)
+  smsNotifications           Boolean          @default(false)
+  phoneContact               Boolean          @default(true)
+  interviewUpdates           Boolean          @default(true)
+  applicationStatusUpdates   Boolean          @default(true)
+  preferredIndustries        String[]         @default([])
+  preferredLocations         String[]         @default([])
+  employmentTypes            String[]         @default([])
+  experienceLevels           String[]         @default([])
+  jobAlertsEnabled           Boolean          @default(true)
+  profileVisible             Boolean          @default(false)
+  allowEmployerView          Boolean          @default(false)
+  createdAt                  DateTime         @default(now()) @db.Timestamptz(6)
+  updatedAt                  DateTime         @updatedAt @db.Timestamptz(6)
+  candidateProfile           CandidateProfile @relation(fields: [candidateProfileId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+
+  @@map("candidate_settings")
+}
+
+model EmployerProfile {
+  id                String          @id @default(uuid()) @db.Uuid
+  userId            String          @unique @db.Uuid
+  companyName       String          @db.VarChar(255)
+  companyLocation   String          @db.VarChar(255)
+  companyWebsite    String?         @db.VarChar(2048)
+  industry          String?         @db.VarChar(160)
+  companySize       String?         @db.VarChar(80)
+  yearEstablished   String?         @db.VarChar(32)
+  companyType       String?         @db.VarChar(100)
+  contactPerson     String          @db.VarChar(200)
+  designation       String?         @db.VarChar(160)
+  alternateMobile   String?         @db.VarChar(32)
+  country           String?         @db.VarChar(100)
+  state             String?         @db.VarChar(120)
+  city              String?         @db.VarChar(120)
+  locality          String?         @db.VarChar(160)
+  pinCode           String?         @db.VarChar(32)
+  completeAddress  String?         @db.Text
+  aboutCompany      String?         @db.Text
+  companyServices   String?         @db.Text
+  hiringAreas       String?         @db.Text
+  logoObjectKey     String?         @unique @db.VarChar(512)
+  logoFileName      String?         @db.VarChar(255)
+  logoContentType   String?         @db.VarChar(127)
+  logoSizeBytes     Int?
+  status            EmployerStatus
+  createdAt         DateTime        @default(now()) @db.Timestamptz(6)
+  updatedAt         DateTime        @updatedAt @db.Timestamptz(6)
+  user              User            @relation(fields: [userId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+  settings          EmployerSettings?
+  jobs              Job[]
+  requirements      EmployerRequirement[]
+
+  @@index([status])
+  @@index([industry])
+  @@map("employer_profiles")
+}
+
+model EmployerSettings {
+  id                         String         @id @default(uuid()) @db.Uuid
+  employerProfileId          String         @unique @db.Uuid
+  emailNotifications          Boolean        @default(true)
+  smsNotifications            Boolean        @default(false)
+  newApplicationAlerts        Boolean        @default(true)
+  interviewUpdates            Boolean        @default(true)
+  hiringRequirementUpdates    Boolean        @default(true)
+  jobStatusUpdates             Boolean        @default(true)
+  adnvUpdates                  Boolean        @default(false)
+  preferredIndustries         String[]       @default([])
+  preferredExperience         String[]       @default([])
+  preferredEmploymentTypes    String[]       @default([])
+  companyProfileVisible       Boolean        @default(false)
+  allowCandidateContact       Boolean        @default(false)
+  createdAt                   DateTime       @default(now()) @db.Timestamptz(6)
+  updatedAt                   DateTime       @updatedAt @db.Timestamptz(6)
+  employerProfile             EmployerProfile @relation(fields: [employerProfileId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+
+  @@map("employer_settings")
+}
+
+model AdminProfile {
+  id                 String        @id @default(uuid()) @db.Uuid
+  userId             String        @unique @db.Uuid
+  fullName           String        @db.VarChar(200)
+  designation        String?       @db.VarChar(160)
+  department         String?       @db.VarChar(160)
+  photoObjectKey     String?       @unique @db.VarChar(512)
+  photoFileName      String?       @db.VarChar(255)
+  photoContentType   String?       @db.VarChar(127)
+  photoSizeBytes     Int?
+  createdAt          DateTime      @default(now()) @db.Timestamptz(6)
+  updatedAt          DateTime      @updatedAt @db.Timestamptz(6)
+  user               User          @relation(fields: [userId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+  settings           AdminSettings?
+
+  @@map("admin_profiles")
+}
+
+model AdminSettings {
+  id                        String            @id @default(uuid()) @db.Uuid
+  adminProfileId            String            @unique @db.Uuid
+  newCandidateRegistrations Boolean           @default(true)
+  newEmployerRegistrations  Boolean           @default(true)
+  newJobSubmissions         Boolean           @default(true)
+  newApplications           Boolean           @default(true)
+  newHiringRequirements     Boolean           @default(true)
+  newContactEnquiries       Boolean           @default(true)
+  interviewUpdates          Boolean           @default(true)
+  systemNotifications       Boolean           @default(true)
+  websiteUpdates            Boolean           @default(false)
+  emailChannel              Boolean           @default(true)
+  smsChannel                Boolean           @default(false)
+  inAppChannel              Boolean           @default(true)
+  theme                     AdminTheme        @default(LIGHT)
+  defaultPage               AdminDefaultPage  @default(DASHBOARD)
+  tableRows                 Int               @default(10)
+  sidebarMode               AdminSidebarMode  @default(EXPANDED)
+  language                  String            @default("English") @db.VarChar(32)
+  createdAt                 DateTime          @default(now()) @db.Timestamptz(6)
+  updatedAt                 DateTime          @updatedAt @db.Timestamptz(6)
+  adminProfile              AdminProfile      @relation(fields: [adminProfileId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+
+  @@map("admin_settings")
+}
+
+model Job {
+  id                    String          @id @default(uuid()) @db.Uuid
+  employerProfileId     String          @db.Uuid
+  title                 String          @db.VarChar(200)
+  jobCategory           String          @db.VarChar(160)
+  industry              String          @db.VarChar(160)
+  department            String?         @db.VarChar(160)
+  openings              Int             @default(1)
+  description           String          @db.Text
+  responsibilities      String          @db.Text
+  requiredSkills        String          @db.Text
+  minQualification      String          @db.VarChar(200)
+  preferredQualification String?        @db.VarChar(200)
+  experienceLevel       String          @db.VarChar(80)
+  minExperience         Decimal?        @db.Decimal(5, 2)
+  maxExperience         Decimal?        @db.Decimal(5, 2)
+  genderPreference      String          @default("No Preference") @db.VarChar(80)
+  ageRequirement        String?         @db.VarChar(200)
+  employmentType        EmploymentType  @default(FULL_TIME)
+  workMode              WorkMode        @default(ON_SITE)
+  workLocation          String          @db.VarChar(200)
+  state                 String          @db.VarChar(120)
+  city                  String          @db.VarChar(120)
+  locality              String?         @db.VarChar(160)
+  salaryType            SalaryType      @default(MONTHLY)
+  minSalary             Decimal?        @db.Decimal(12, 2)
+  maxSalary             Decimal?        @db.Decimal(12, 2)
+  showSalary            Boolean         @default(true)
+  benefits              String?         @db.Text
+  workingDays           String?         @db.VarChar(160)
+  workingHours          String?         @db.VarChar(160)
+  applicationDeadline   DateTime        @db.Date
+  applicationEmail      String?         @db.VarChar(320)
+  contactPerson         String          @db.VarChar(200)
+  contactMobile         String          @db.VarChar(32)
+  instructions          String?         @db.Text
+  isFeatured            Boolean         @default(false)
+  status                JobStatus
+  createdAt             DateTime        @default(now()) @db.Timestamptz(6)
+  updatedAt             DateTime        @updatedAt @db.Timestamptz(6)
+  employerProfile       EmployerProfile @relation(fields: [employerProfileId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+  applications          JobApplication[]
+  savedBy               SavedJob[]
+
+  @@index([employerProfileId, status])
+  @@index([status, createdAt])
+  @@index([industry, status])
+  @@index([city])
+  @@index([applicationDeadline])
+  @@map("jobs")
+}
+
+model JobApplication {
+  id                  String            @id @default(uuid()) @db.Uuid
+  jobId               String            @db.Uuid
+  candidateProfileId  String?           @db.Uuid
+  applicantName       String            @db.VarChar(200)
+  applicantEmail      String            @db.VarChar(320)
+  applicantMobile     String            @db.VarChar(32)
+  dateOfBirth         DateTime?         @db.Date
+  gender              Gender?
+  currentLocation     String            @db.VarChar(200)
+  qualification       String            @db.VarChar(200)
+  specialization      String?           @db.VarChar(200)
+  institution         String?           @db.VarChar(255)
+  graduationYear      Int?
+  experienceLevel     String            @db.VarChar(80)
+  totalExperience     String?           @db.VarChar(80)
+  previousEmployer    String?           @db.VarChar(255)
+  previousRole        String?           @db.VarChar(200)
+  skills              String            @db.Text
+  coverLetter         String?           @db.Text
+  resumeObjectKey     String            @unique @db.VarChar(512)
+  resumeFileName      String            @db.VarChar(255)
+  resumeContentType   String            @db.VarChar(127)
+  resumeSizeBytes     Int
+  consentAcceptedAt   DateTime          @db.Timestamptz(6)
+  status              ApplicationStatus @default(NEW)
+  createdAt           DateTime          @default(now()) @db.Timestamptz(6)
+  updatedAt           DateTime          @updatedAt @db.Timestamptz(6)
+  job                 Job               @relation(fields: [jobId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+  candidateProfile    CandidateProfile? @relation(fields: [candidateProfileId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+
+  @@index([jobId, status])
+  @@index([candidateProfileId, createdAt])
+  @@index([status, createdAt])
+  @@map("job_applications")
+}
+
+model SavedJob {
+  id                 String           @id @default(uuid()) @db.Uuid
+  candidateProfileId String           @db.Uuid
+  jobId              String           @db.Uuid
+  createdAt          DateTime         @default(now()) @db.Timestamptz(6)
+  candidateProfile   CandidateProfile @relation(fields: [candidateProfileId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+  job                Job              @relation(fields: [jobId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+
+  @@unique([candidateProfileId, jobId])
+  @@index([jobId])
+  @@map("saved_jobs")
+}
+
+model EmployerRequirement {
+  id                    String             @id @default(uuid()) @db.Uuid
+  employerProfileId     String             @db.Uuid
+  companyName           String             @db.VarChar(255)
+  contactPerson         String             @db.VarChar(200)
+  designation           String?            @db.VarChar(160)
+  officialEmail         String             @db.VarChar(320)
+  mobile                String             @db.VarChar(32)
+  companyLocation       String             @db.VarChar(255)
+  jobTitle              String             @db.VarChar(200)
+  industry              String             @db.VarChar(160)
+  department            String?            @db.VarChar(160)
+  openings              Int                @default(1)
+  employmentType        EmploymentType
+  jobLocation           String             @db.VarChar(200)
+  workMode              WorkMode
+  minQualification      String             @db.VarChar(200)
+  preferredQualification String?           @db.VarChar(200)
+  experienceLevel       String             @db.VarChar(80)
+  minExperience         Decimal?           @db.Decimal(5, 2)
+  maxExperience         Decimal?           @db.Decimal(5, 2)
+  requiredSkills        String             @db.Text
+  preferredSkills       String?            @db.Text
+  responsibilities      String             @db.Text
+  minSalary             Decimal?           @db.Decimal(12, 2)
+  maxSalary             Decimal?           @db.Decimal(12, 2)
+  salaryType            SalaryType         @default(MONTHLY)
+  benefits              String?            @db.Text
+  expectedJoiningDate   DateTime?          @db.Date
+  priority              RequirementPriority @default(NORMAL)
+  requirementDescription String?           @db.Text
+  additionalMessage     String?            @db.Text
+  consentAcceptedAt     DateTime           @db.Timestamptz(6)
+  status                RequirementStatus  @default(SUBMITTED)
+  submittedAt           DateTime           @default(now()) @db.Timestamptz(6)
+  createdAt             DateTime           @default(now()) @db.Timestamptz(6)
+  updatedAt             DateTime           @updatedAt @db.Timestamptz(6)
+  employerProfile       EmployerProfile    @relation(fields: [employerProfileId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+
+  @@index([employerProfileId, status])
+  @@index([status, submittedAt])
+  @@map("employer_requirements")
+}
+
+model PublicHiringRequest {
+  id                  String             @id @default(uuid()) @db.Uuid
+  companyName         String             @db.VarChar(255)
+  contactPerson       String             @db.VarChar(200)
+  officialEmail       String             @db.VarChar(320)
+  mobile              String             @db.VarChar(32)
+  companyLocation     String             @db.VarChar(255)
+  companyWebsite      String?            @db.VarChar(2048)
+  jobTitle            String             @db.VarChar(200)
+  industry            String             @db.VarChar(160)
+  openings            Int
+  employmentType      EmploymentType
+  qualification       String             @db.VarChar(200)
+  experience          String             @db.VarChar(80)
+  salaryRange         String?            @db.VarChar(200)
+  jobLocation         String             @db.VarChar(200)
+  jobDescription      String             @db.Text
+  requiredSkills      String?            @db.Text
+  additionalMessage   String?            @db.Text
+  consentAcceptedAt   DateTime           @db.Timestamptz(6)
+  status              RequirementStatus  @default(SUBMITTED)
+  submittedAt         DateTime           @default(now()) @db.Timestamptz(6)
+  createdAt           DateTime           @default(now()) @db.Timestamptz(6)
+  updatedAt           DateTime           @updatedAt @db.Timestamptz(6)
+
+  @@index([status, submittedAt])
+  @@map("public_hiring_requests")
+}
+
+model ContactEnquiry {
+  id                String       @id @default(uuid()) @db.Uuid
+  fullName          String       @db.VarChar(200)
+  email             String       @db.VarChar(320)
+  mobile            String       @db.VarChar(32)
+  enquiryType       EnquiryType
+  subject           String       @db.VarChar(200)
+  message           String       @db.Text
+  consentAcceptedAt DateTime     @db.Timestamptz(6)
+  status            EnquiryStatus @default(NEW)
+  internalNotes     String?      @db.Text
+  responseNotes     String?      @db.Text
+  submittedAt       DateTime     @default(now()) @db.Timestamptz(6)
+  createdAt         DateTime     @default(now()) @db.Timestamptz(6)
+  updatedAt         DateTime     @updatedAt @db.Timestamptz(6)
+
+  @@index([status, submittedAt])
+  @@map("contact_enquiries")
+}
+
+model Industry {
+  id            String        @id @default(uuid()) @db.Uuid
+  name          String        @db.VarChar(80)
+  slug          String        @unique @db.VarChar(80)
+  description   String        @db.VarChar(300)
+  iconName      String        @db.VarChar(80)
+  exampleRoles  String[]      @default([])
+  displayOrder  Int
+  status        CatalogStatus @default(ACTIVE)
+  createdAt     DateTime      @default(now()) @db.Timestamptz(6)
+  updatedAt     DateTime      @updatedAt @db.Timestamptz(6)
+
+  @@index([status, displayOrder])
+  @@map("industries")
+}
+
+model Service {
+  id               String        @id @default(uuid()) @db.Uuid
+  name             String        @db.VarChar(80)
+  slug             String        @unique @db.VarChar(80)
+  shortDescription String        @db.VarChar(250)
+  fullDescription  String?       @db.VarChar(600)
+  iconName         String        @db.VarChar(80)
+  displayOrder     Int
+  status           CatalogStatus @default(ACTIVE)
+  createdAt        DateTime      @default(now()) @db.Timestamptz(6)
+  updatedAt        DateTime      @updatedAt @db.Timestamptz(6)
+
+  @@index([status, displayOrder])
+  @@map("services")
+}
