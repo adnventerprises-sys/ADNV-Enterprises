@@ -1,6 +1,8 @@
 import cors from 'cors'
 import express from 'express'
-import * as helmet from 'helmet';
+import { createRequire } from 'node:module'
+import type { RequestHandler } from 'express'
+import type { HelmetOptions } from 'helmet'
 import { rateLimit } from 'express-rate-limit'
 import { env } from './config/env.js'
 import { errorHandler } from './middlewares/error-handler.js'
@@ -32,13 +34,16 @@ import { publicHiringRequestsRouter } from './routes/publicHiringRequests.routes
 import { serviceRouter } from './routes/service.routes.js'
 import { HttpError } from './utils/http-error.js'
 
+const require = createRequire(import.meta.url)
+const helmet: (options?: HelmetOptions) => RequestHandler = require('helmet')
+
 const app = express()
 
 if (env.TRUST_PROXY_HOPS > 0) {
   app.set('trust proxy', env.TRUST_PROXY_HOPS)
 }
 
-app.use(helmet.default());
+app.use(helmet())
 app.use(cors({ origin: env.CORS_ORIGIN }))
 
 const apiRateLimiter = rateLimit({
