@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import {
   Briefcase,
   CheckCircle2,
@@ -15,6 +15,7 @@ import {
   type AdminIndustryItem,
 } from '../../components/admin/IndustryFormModal'
 import { Badge, Button, Card } from '../../components/ui'
+import { ApiError } from '../../services/api'
 import {
   createIndustry,
   deleteIndustry,
@@ -32,8 +33,43 @@ const EMPTY_STATISTICS: IndustryStatistics = {
   industriesWithJobCategories: 0,
 }
 
+const REFERENCE_SOURCE_LABELS: Record<string, string> = {
+  jobs: 'job posting(s)',
+  employerProfiles: 'employer profile(s)',
+  employerRequirements: 'hiring requirement(s)',
+  publicHiringRequests: 'public hiring request(s)',
+}
+
+interface IndustryActionError {
+  message: string
+  details?: string
+  industry?: AdminIndustryItem
+  canDeactivate?: boolean
+}
+
 function getErrorMessage(error: unknown): string {
   return error instanceof Error ? error.message : 'The request could not be completed.'
+}
+
+function formatReferenceDetails(details: unknown): string | undefined {
+  if (!Array.isArray(details) || details.length === 0) return undefined
+
+  const parts = details
+    .filter(
+      (entry): entry is { source: string; label: string; count: number } =>
+        typeof entry === 'object' &&
+        entry !== null &&
+        'source' in entry &&
+        'count' in entry &&
+        typeof entry.source === 'string' &&
+        typeof entry.count === 'number',
+    )
+    .map((entry) => {
+      const sourceLabel = REFERENCE_SOURCE_LABELS[entry.source] ?? entry.source
+      return `${entry.count} ${sourceLabel}`
+    })
+
+  return parts.length > 0 ? `Referenced by: ${parts.join(', ')}.` : undefined
 }
 
 export function AdminIndustries() {
@@ -45,12 +81,19 @@ export function AdminIndustries() {
   const [modalOpen, setModalOpen] = useState(false)
   const [editingItem, setEditingItem] = useState<AdminIndustryItem | null>(null)
   const [feedback, setFeedback] = useState<string | undefined>(undefined)
+  const [actionError, setActionError] = useState<IndustryActionError | undefined>(undefined)
+  const [deletingId, setDeletingId] = useState<string | null>(null)
   const [loadError, setLoadError] = useState<string>()
   const [isLoading, setIsLoading] = useState(true)
   const [refreshKey, setRefreshKey] = useState(0)
+  const previousSearchRef = useRef(searchQuery)
 
   useEffect(() => {
     const controller = new AbortController()
+    const searchChanged = previousSearchRef.current !== searchQuery
+    previousSearchRef.current = searchQuery
+    const delayMs = searchChanged && searchQuery.trim() ? 250 : 0
+
     const timer = window.setTimeout(() => {
       setIsLoading(true)
       setLoadError(undefined)
@@ -77,7 +120,7 @@ export function AdminIndustries() {
         .finally(() => {
           if (!controller.signal.aborted) setIsLoading(false)
         })
-    }, searchQuery.trim() ? 250 : 0)
+    }, delayMs)
 
     return () => {
       window.clearTimeout(timer)
@@ -91,6 +134,7 @@ export function AdminIndustries() {
       ? await updateIndustry(id, input)
       : await createIndustry(input)
 
+    setActionError(undefined)
     setFeedback(`Industry "${savedIndustry.name}" saved.`)
     setRefreshKey((current) => current + 1)
     setModalOpen(false)
@@ -98,29 +142,56 @@ export function AdminIndustries() {
   }
 
   const toggleStatus = async (item: AdminIndustryItem) => {
+    setActionError(undefined)
+    setFeedback(undefined)
     try {
       const nextStatus = item.status === 'Active' ? 'Inactive' : 'Active'
       await updateIndustryStatus(item.id, nextStatus)
       setFeedback(`Industry "${item.name}" is now ${nextStatus.toLowerCase()}.`)
       setRefreshKey((current) => current + 1)
     } catch (error) {
-      setFeedback(getErrorMessage(error))
+      setActionError({ message: getErrorMessage(error) })
     }
   }
 
   const handleDelete = async (item: AdminIndustryItem) => {
+    setActionError(undefined)
+    setFeedback(undefined)
+
     if (statistics.totalIndustries <= 1) {
-      setFeedback('The last remaining industry cannot be deleted.')
+      setActionError({
+        message:
+          item.status === 'Active'
+            ? 'The last remaining industry cannot be deleted. You can deactivate it instead.'
+            : 'The last remaining industry cannot be deleted, and it is already inactive.',
+        industry: item,
+        canDeactivate: item.status === 'Active',
+      })
       return
     }
     if (!window.confirm(`Delete "${item.name}"? This cannot be undone.`)) return
 
+    setDeletingId(item.id)
     try {
       await deleteIndustry(item.id)
       setFeedback(`Industry "${item.name}" deleted.`)
       setRefreshKey((current) => current + 1)
     } catch (error) {
-      setFeedback(getErrorMessage(error))
+      if (
+        error instanceof ApiError &&
+        (error.code === 'INDUSTRY_IN_USE' || error.code === 'LAST_INDUSTRY')
+      ) {
+        setActionError({
+          message: error.message,
+          details: formatReferenceDetails(error.details),
+          industry: item,
+          canDeactivate: item.status === 'Active',
+        })
+      } else {
+        setActionError({ message: getErrorMessage(error) })
+      }
+    } finally {
+      setDeletingId(null)
     }
   }
 
@@ -183,6 +254,27 @@ export function AdminIndustries() {
       {feedback && (
         <div role="status" className="rounded-lg border border-secondary/30 bg-secondary/5 p-3 text-sm text-primary">
           {feedback}
+        </div>
+      )}
+      {actionError && (
+        <div
+          role="alert"
+          className="flex flex-col justify-between gap-3 rounded-lg border border-error/30 bg-error/5 p-3 text-sm text-error sm:flex-row sm:items-center"
+        >
+          <div className="space-y-1">
+            <p className="font-medium">{actionError.message}</p>
+            {actionError.details && <p className="text-xs">{actionError.details}</p>}
+          </div>
+          {actionError.canDeactivate && actionError.industry && (
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={() => void toggleStatus(actionError.industry!)}
+            >
+              Deactivate Instead
+            </Button>
+          )}
         </div>
       )}
       {loadError && (
@@ -329,6 +421,8 @@ export function AdminIndustries() {
                       type="button"
                       variant="outline"
                       size="sm"
+                      disabled={deletingId === ind.id}
+                      aria-label={`Delete ${ind.name}`}
                       onClick={() => void handleDelete(ind)}
                     >
                       <Trash2 className="h-3.5 w-3.5 text-error" aria-hidden="true" />

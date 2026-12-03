@@ -22,7 +22,9 @@ function statusToDatabase(status: IndustryStatus): CatalogStatus {
 }
 
 function normalizeIndustryLabel(label: string): string {
-  return label.trim().toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')
+  const trimmed = label.trim().toLowerCase()
+  const normalized = trimmed.replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')
+  return normalized || trimmed
 }
 
 function throwWriteError(error: unknown): never {
@@ -32,6 +34,13 @@ function throwWriteError(error: unknown): never {
         409,
         'DUPLICATE_INDUSTRY',
         'An industry with this name or slug already exists.',
+      )
+    }
+    if (error.code === 'P2003') {
+      throw new HttpError(
+        409,
+        'INDUSTRY_IN_USE',
+        'This industry is referenced by existing records and cannot be deleted. Deactivate it instead.',
       )
     }
     if (error.code === 'P2025') {
@@ -77,12 +86,20 @@ async function ensureUniqueIndustry(
 async function getIndustryTextReferences(
   client: Prisma.TransactionClient,
 ): Promise<IndustryTextReference[]> {
-  const [jobs, employerProfiles, employerRequirements, publicHiringRequests] = await Promise.all([
-    client.job.groupBy({ by: ['industry'], _count: { _all: true } }),
-    client.employerProfile.groupBy({ by: ['industry'], _count: { _all: true } }),
-    client.employerRequirement.groupBy({ by: ['industry'], _count: { _all: true } }),
-    client.publicHiringRequest.groupBy({ by: ['industry'], _count: { _all: true } }),
-  ])
+  // Run sequentially on the transaction client to avoid queueing concurrent queries on one pg connection.
+  const jobs = await client.job.groupBy({ by: ['industry'], _count: { _all: true } })
+  const employerProfiles = await client.employerProfile.groupBy({
+    by: ['industry'],
+    _count: { _all: true },
+  })
+  const employerRequirements = await client.employerRequirement.groupBy({
+    by: ['industry'],
+    _count: { _all: true },
+  })
+  const publicHiringRequests = await client.publicHiringRequest.groupBy({
+    by: ['industry'],
+    _count: { _all: true },
+  })
 
   return [
     ...jobs.map((item) => ({ source: 'jobs', label: item.industry, count: item._count._all })),
@@ -261,10 +278,14 @@ export async function deleteIndustry(id: string) {
         }
 
         if (matchedReferences.length > 0) {
+          const deactivationHint =
+            industry.status === CatalogStatus.ACTIVE
+              ? 'Deactivate it instead.'
+              : 'It is currently inactive and cannot be permanently deleted while referenced.'
           throw new HttpError(
             409,
             'INDUSTRY_IN_USE',
-            'This industry is referenced by existing records and cannot be deleted. Deactivate it instead.',
+            `This industry is referenced by existing records and cannot be deleted. ${deactivationHint}`,
             matchedReferences.map(({ source, label, count }) => ({ source, label, count })),
           )
         }

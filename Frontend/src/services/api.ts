@@ -12,6 +12,7 @@ interface ApiEnvelope<T> {
   error?: {
     code?: string
     message?: string
+    details?: unknown
   }
 }
 
@@ -26,16 +27,19 @@ interface ApiRequestOptions {
 export class ApiError extends Error {
   public readonly status: number
   public readonly code?: string
+  public readonly details?: unknown
 
   constructor(
     message: string,
     status: number,
     code?: string,
+    details?: unknown,
   ) {
     super(message)
     this.name = 'ApiError'
     this.status = status
     this.code = code
+    this.details = details
   }
 }
 
@@ -157,7 +161,12 @@ export async function apiRequest<T>(
     ...(options.body === undefined ? {} : { body: JSON.stringify(options.body) }),
     ...(options.signal ? { signal: options.signal } : {}),
   })
-  const payload = (await response.json()) as ApiEnvelope<T>
+  let payload: ApiEnvelope<T> | undefined
+  try {
+    payload = (await response.json()) as ApiEnvelope<T>
+  } catch {
+    payload = undefined
+  }
 
   if (!response.ok) {
     if (response.status === 401 && token) {
@@ -180,9 +189,10 @@ export async function apiRequest<T>(
     }
 
     throw new ApiError(
-      payload.error?.message ?? 'The request could not be completed.',
+      payload?.error?.message ?? 'The request could not be completed.',
       response.status,
-      payload.error?.code,
+      payload?.error?.code,
+      payload?.error?.details,
     )
   }
 
