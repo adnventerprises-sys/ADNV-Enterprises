@@ -14,8 +14,13 @@ import {
   applicationStatusLabel,
   type AdminApplicationRecord,
   type AdminApplicationStatus,
+  type ApplicationStatusNotice,
 } from '../../components/admin/AdminApplicationDetailsModal'
 import { Badge, Button, Card } from '../../components/ui'
+import {
+  updateAdminApplicationStatus,
+  type AdminApplicationStatusUpdateResponse,
+} from '../../services/adminApplications'
 import { apiRequest, downloadApiFile } from '../../services/api'
 
 const INDUSTRY_OPTIONS = [
@@ -100,6 +105,8 @@ export function AdminApplications() {
   const [isUpdatingStatus, setIsUpdatingStatus] = useState(false)
   const [isDownloadingResume, setIsDownloadingResume] = useState(false)
   const [detailsError, setDetailsError] = useState<string | null>(null)
+  const [statusNotice, setStatusNotice] = useState<ApplicationStatusNotice | null>(null)
+  const [modalStatusNotice, setModalStatusNotice] = useState<ApplicationStatusNotice | null>(null)
 
   const loadApplications = useCallback(async (filters: ApplicationFilters) => {
     setIsLoading(true)
@@ -185,6 +192,7 @@ export function AdminApplications() {
   const openApplication = async (application: AdminApplicationRecord) => {
     setSelectedApplication(application)
     setDetailsError(null)
+    setModalStatusNotice(null)
     setIsLoadingDetails(true)
     try {
       const details = await apiRequest<AdminApplicationRecord>(
@@ -202,21 +210,59 @@ export function AdminApplications() {
     }
   }
 
+  const buildStatusNotice = (
+    previousStatus: AdminApplicationStatus,
+    updated: AdminApplicationStatusUpdateResponse,
+  ): ApplicationStatusNotice => {
+    const previousLabel = applicationStatusLabel(previousStatus)
+    const nextLabel = applicationStatusLabel(updated.status)
+    const recipient = updated.emailNotification.recipient || updated.email
+
+    switch (updated.emailNotification.status) {
+      case 'sent':
+        return {
+          tone: 'success',
+          message: `Application status updated from ${previousLabel} to ${nextLabel}. Notification email sent to ${recipient}.`,
+        }
+      case 'failed':
+        return {
+          tone: 'warning',
+          message: `Application status updated from ${previousLabel} to ${nextLabel}, but the notification email to ${recipient || 'the candidate'} failed to send.`,
+        }
+      case 'not_configured':
+        return {
+          tone: 'warning',
+          message: `Application status updated from ${previousLabel} to ${nextLabel}, but no notification email was sent because SMTP is not configured on the server.`,
+        }
+      case 'skipped':
+        return {
+          tone: 'success',
+          message: `Application status remains ${nextLabel}. No duplicate notification email was sent.`,
+        }
+    }
+  }
+
   const handleStatusUpdate = async (nextStatus: AdminApplicationStatus) => {
     if (!selectedApplication) return
+    const previousStatus = selectedApplication.status
     setIsUpdatingStatus(true)
     setDetailsError(null)
+    setModalStatusNotice(null)
     try {
-      const updated = await apiRequest<AdminApplicationRecord>(
-        `/admin/applications/${selectedApplication.id}/status`,
-        { method: 'PATCH', body: { status: nextStatus } },
+      const updated = await updateAdminApplicationStatus(
+        selectedApplication.id,
+        nextStatus,
       )
-      setSelectedApplication(updated)
+      const { emailNotification: _emailNotification, ...applicationRecord } = updated
+      const notice = buildStatusNotice(previousStatus, updated)
+      setSelectedApplication(applicationRecord)
       setApplications((current) =>
         current.map((application) =>
-          application.id === updated.id ? updated : application,
+          application.id === applicationRecord.id ? applicationRecord : application,
         ),
       )
+      setStatusNotice(notice)
+      setModalStatusNotice(notice)
       await Promise.all([
         loadApplications(appliedFilters),
         loadStatistics(),
@@ -439,6 +485,18 @@ export function AdminApplications() {
         </form>
       </Card>
 
+      {statusNotice && (
+        <div
+          role={statusNotice.tone === 'warning' ? 'alert' : 'status'}
+          className={`rounded-lg border p-3 text-sm ${
+            statusNotice.tone === 'warning'
+              ? 'border-error/30 bg-error/5 text-error'
+              : 'border-secondary/30 bg-secondary/5 text-primary'
+          }`}
+        >
+          {statusNotice.message}
+        </div>
+      )}
       {error && (
         <Card hoverable={false}>
           <p role="alert" className="text-sm text-error">
@@ -564,6 +622,7 @@ export function AdminApplications() {
         onClose={() => {
           setSelectedApplication(null)
           setDetailsError(null)
+          setModalStatusNotice(null)
         }}
         onStatusUpdate={handleStatusUpdate}
         onDownloadResume={handleResumeDownload}
@@ -571,6 +630,7 @@ export function AdminApplications() {
         isDownloadingResume={isDownloadingResume}
         isLoading={isLoadingDetails}
         error={detailsError}
+        statusNotice={modalStatusNotice}
       />
     </div>
   )

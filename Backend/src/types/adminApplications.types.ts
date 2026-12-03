@@ -1,4 +1,7 @@
 import type { ApplicationStatus, Gender } from '../generated/prisma/enums.js'
+import type { EmailDeliveryStatus } from '../services/smtpEmail.service.js'
+
+export type ApplicationStatusEmailStatus = EmailDeliveryStatus | 'skipped'
 
 export interface AdminApplicationResponse {
   id: string
@@ -27,6 +30,13 @@ export interface AdminApplicationResponse {
   status: ApplicationStatus
   resumeFileName: string
   coverLetter: string | null
+}
+
+export interface AdminApplicationStatusUpdateResponse extends AdminApplicationResponse {
+  emailNotification: {
+    status: ApplicationStatusEmailStatus
+    recipient: string
+  }
 }
 
 export interface AdminApplicationStatistics {

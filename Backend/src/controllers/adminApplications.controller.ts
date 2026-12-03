@@ -14,6 +14,7 @@ import type {
 import type {
   AdminApplicationResponse,
   AdminApplicationStatistics,
+  AdminApplicationStatusUpdateResponse,
 } from '../types/adminApplications.types.js'
 
 type IdParams = { id: string }
@@ -55,7 +56,7 @@ export const getApplication: RequestHandler<
 
 export const updateApplicationStatus: RequestHandler<
   IdParams,
-  { data: AdminApplicationResponse },
+  { data: AdminApplicationStatusUpdateResponse },
   ApplicationStatusInput
 > = async (request, response, next) => {
   try {

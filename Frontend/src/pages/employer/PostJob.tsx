@@ -1,7 +1,10 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { ArrowLeft, CheckCircle2, Eye, X } from 'lucide-react'
+import { CreateEmployerModal } from '../../components/admin/CreateEmployerModal'
+import { EmployerCombobox } from '../../components/admin/EmployerCombobox'
 import { Badge, Button, Card } from '../../components/ui'
+import type { AdminEmployerRecord } from '../../services/adminEmployers'
 import {
   createAdminJob,
   getAdminJob,
@@ -213,7 +216,12 @@ export function PostJob({ mode = 'employer' }: { mode?: 'employer' | 'admin' }) 
   const [statusMessage, setStatusMessage] = useState<string | undefined>(undefined)
   const [requestError, setRequestError] = useState<string | undefined>(undefined)
   const [employers, setEmployers] = useState<AdminJobEmployer[]>([])
+  const [employerSearchQuery, setEmployerSearchQuery] = useState('')
+  const [employerSearchError, setEmployerSearchError] = useState<string | undefined>(undefined)
   const [isLoadingEmployers, setIsLoadingEmployers] = useState(isAdminMode)
+  const [isSearchingEmployers, setIsSearchingEmployers] = useState(false)
+  const [createEmployerModalOpen, setCreateEmployerModalOpen] = useState(false)
+  const [newEmployerSeedName, setNewEmployerSeedName] = useState('')
   const [isLoadingJob, setIsLoadingJob] = useState(Boolean(editJobId))
   const [isSaving, setIsSaving] = useState(false)
 
@@ -224,6 +232,7 @@ export function PostJob({ mode = 'employer' }: { mode?: 'employer' | 'admin' }) 
 
     const controller = new AbortController()
     setIsLoadingEmployers(true)
+    setEmployerSearchError(undefined)
     setIsLoadingJob(Boolean(editJobId))
     void Promise.all([
       getAdminJobEmployers(controller.signal),
@@ -252,6 +261,72 @@ export function PostJob({ mode = 'employer' }: { mode?: 'employer' | 'admin' }) 
 
     return () => controller.abort()
   }, [editJobId, isAdminMode])
+
+  useEffect(() => {
+    if (!isAdminMode) return
+    const trimmed = employerSearchQuery.trim()
+    if (!trimmed) {
+      setIsSearchingEmployers(false)
+      setEmployerSearchError(undefined)
+      return
+    }
+
+    const controller = new AbortController()
+    const timer = window.setTimeout(() => {
+      setIsSearchingEmployers(true)
+      setEmployerSearchError(undefined)
+      void getAdminJobEmployers(controller.signal, trimmed)
+        .then((items) => {
+          if (controller.signal.aborted) return
+          setEmployers((current) => {
+            const merged = new Map(current.map((item) => [item.id, item]))
+            items.forEach((item) => merged.set(item.id, item))
+            return Array.from(merged.values()).sort((a, b) =>
+              a.companyName.localeCompare(b.companyName),
+            )
+          })
+        })
+        .catch((error: unknown) => {
+          if (!controller.signal.aborted) {
+            setEmployerSearchError(
+              error instanceof Error
+                ? error.message
+                : 'Could not search active employers.',
+            )
+          }
+        })
+        .finally(() => {
+          if (!controller.signal.aborted) setIsSearchingEmployers(false)
+        })
+    }, 200)
+
+    return () => {
+      window.clearTimeout(timer)
+      controller.abort()
+    }
+  }, [employerSearchQuery, isAdminMode])
+
+  const handleEmployerCreated = (created: AdminEmployerRecord) => {
+    const newOption: AdminJobEmployer = {
+      id: created.id,
+      companyName: created.companyName,
+      companyLocation: created.location,
+      industry: created.industry || null,
+    }
+    setEmployers((current) => {
+      const merged = new Map(current.map((item) => [item.id, item]))
+      merged.set(newOption.id, newOption)
+      return Array.from(merged.values()).sort((a, b) =>
+        a.companyName.localeCompare(b.companyName),
+      )
+    })
+    updateField('employerProfileId', created.id)
+    setEmployerSearchQuery('')
+    setCreateEmployerModalOpen(false)
+    setStatusMessage(
+      `Employer profile "${created.companyName}" created and selected for this job.`,
+    )
+  }
 
   const updateField = <K extends keyof PostJobState>(
     key: K,
@@ -504,28 +579,22 @@ export function PostJob({ mode = 'employer' }: { mode?: 'employer' | 'admin' }) 
                 <label htmlFor="pjEmployer" className={labelClass}>
                   Employer / Company <span className="text-error">*</span>
                 </label>
-                <select
+                <EmployerCombobox
                   id="pjEmployer"
-                  value={form.employerProfileId}
-                  onChange={(event) =>
-                    updateField('employerProfileId', event.target.value)
+                  employers={employers}
+                  selectedEmployerId={form.employerProfileId}
+                  isLoading={isLoadingEmployers || isSearchingEmployers}
+                  searchError={employerSearchError}
+                  hasError={Boolean(errors.employerProfileId)}
+                  onSelect={(employer) =>
+                    updateField('employerProfileId', employer?.id ?? '')
                   }
-                  disabled={isLoadingEmployers || employers.length === 0}
-                  className={inputClass}
-                >
-                  <option value="">
-                    {isLoadingEmployers
-                      ? 'Loading active employers...'
-                      : employers.length === 0
-                        ? 'No active employers available'
-                        : 'Select employer'}
-                  </option>
-                  {employers.map((employer) => (
-                    <option key={employer.id} value={employer.id}>
-                      {employer.companyName}
-                    </option>
-                  ))}
-                </select>
+                  onSearchQueryChange={setEmployerSearchQuery}
+                  onRequestCreate={(typedCompany) => {
+                    setNewEmployerSeedName(typedCompany)
+                    setCreateEmployerModalOpen(true)
+                  }}
+                />
                 {errors.employerProfileId && (
                   <p className="mt-1 text-xs text-error">
                     {errors.employerProfileId}
@@ -535,14 +604,15 @@ export function PostJob({ mode = 'employer' }: { mode?: 'employer' | 'admin' }) 
                   employers.length === 0 &&
                   !requestError && (
                     <p className="mt-1 text-xs text-text-secondary">
-                      No active employer profiles were found. Create or activate an
-                      employer profile before saving a job.{' '}
+                      No active employer profiles were found. Type a company name above
+                      to create a new employer profile, or{' '}
                       <Link
                         to="/admin/employers"
                         className="font-semibold text-secondary hover:underline"
                       >
-                        Manage employer profiles
+                        manage employer profiles
                       </Link>
+                      .
                     </p>
                   )}
               </div>
@@ -1084,14 +1154,27 @@ export function PostJob({ mode = 'employer' }: { mode?: 'employer' | 'admin' }) 
             className="flex flex-col gap-2 rounded-lg border border-accent/30 bg-accent/5 p-3.5 text-sm text-text-dark sm:flex-row sm:items-center sm:justify-between"
           >
             <span>
-              Select an active employer before saving or submitting this job.
+              Create or select an active employer profile before saving or submitting
+              this job.
             </span>
-            <Link
-              to="/admin/employers"
-              className="font-semibold text-secondary hover:underline"
-            >
-              Manage employers
-            </Link>
+            <div className="flex flex-wrap gap-3">
+              <button
+                type="button"
+                onClick={() => {
+                  setNewEmployerSeedName(employerSearchQuery.trim())
+                  setCreateEmployerModalOpen(true)
+                }}
+                className="font-semibold text-secondary hover:underline"
+              >
+                Add New Employer
+              </button>
+              <Link
+                to="/admin/employers"
+                className="font-semibold text-secondary hover:underline"
+              >
+                Manage employers
+              </Link>
+            </div>
           </div>
         )}
         <div className="flex flex-wrap items-center justify-between gap-3">
@@ -1165,6 +1248,13 @@ export function PostJob({ mode = 'employer' }: { mode?: 'employer' | 'admin' }) 
             </div>
 
             <div className="mt-4 space-y-3 text-sm text-text-dark">
+              {isAdminMode && (
+                <p>
+                  <strong>Company:</strong>{' '}
+                  {employers.find((e) => e.id === form.employerProfileId)
+                    ?.companyName ?? 'Not selected'}
+                </p>
+              )}
               <p>
                 <strong>Industry:</strong> {form.industry || 'Not specified'}
               </p>
@@ -1209,6 +1299,15 @@ export function PostJob({ mode = 'employer' }: { mode?: 'employer' | 'admin' }) 
             </div>
           </Card>
         </div>
+      )}
+
+      {isAdminMode && (
+        <CreateEmployerModal
+          isOpen={createEmployerModalOpen}
+          initialCompanyName={newEmployerSeedName}
+          onClose={() => setCreateEmployerModalOpen(false)}
+          onCreated={handleEmployerCreated}
+        />
       )}
     </div>
   )

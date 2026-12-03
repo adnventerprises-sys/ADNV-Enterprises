@@ -14,6 +14,7 @@ import {
 } from '../types/adminJobs.types.js'
 import type {
   CreateJobInput,
+  EmployerOptionQuery,
   JobListQuery,
   UpdateJobInput,
 } from '../validators/adminJobs.validator.js'
@@ -114,10 +115,22 @@ export async function getAdminJobStatistics(): Promise<AdminJobStatistics> {
   return { totalJobs, activeJobs, pendingReviewJobs, closedJobs }
 }
 
-export async function getAdminJobEmployers(): Promise<AdminEmployerOption[]> {
+export async function getAdminJobEmployers(
+  query: EmployerOptionQuery = {},
+): Promise<AdminEmployerOption[]> {
   return prisma.employerProfile.findMany({
-    where: { status: EmployerStatus.ACTIVE },
-    select: { id: true, companyName: true },
+    where: {
+      status: EmployerStatus.ACTIVE,
+      ...(query.search
+        ? { companyName: { contains: query.search, mode: 'insensitive' } }
+        : {}),
+    },
+    select: {
+      id: true,
+      companyName: true,
+      companyLocation: true,
+      industry: true,
+    },
     orderBy: [{ companyName: 'asc' }, { id: 'asc' }],
   })
 }

@@ -11,6 +11,7 @@ import {
 } from '../services/adminJobs.service.js'
 import type {
   CreateJobInput,
+  EmployerOptionQuery,
   JobListQuery,
   JobStatusUpdateInput,
   UpdateJobInput,
@@ -62,10 +63,12 @@ export const jobStatistics: RequestHandler<
 
 export const listEmployers: RequestHandler<
   ParamsDictionary,
-  DataResponse<AdminEmployerOption[]>
-> = async (_request, response, next) => {
+  DataResponse<AdminEmployerOption[]>,
+  unknown,
+  EmployerOptionQuery
+> = async (request, response, next) => {
   try {
-    response.status(200).json({ data: await getAdminJobEmployers() })
+    response.status(200).json({ data: await getAdminJobEmployers(request.query) })
   } catch (error) {
     next(error)
   }

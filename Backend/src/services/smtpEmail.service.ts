@@ -33,13 +33,21 @@ function isTransientSmtpError(error: unknown): boolean {
   )
 }
 
+function sanitizeSmtpErrorMessage(error: unknown): string {
+  const raw = error instanceof Error ? error.message : 'Unknown SMTP error'
+  return raw
+    .replace(/smtps?:\/\/[^\s"'`]+/gi, '[redacted SMTP URL]')
+    .replace(/\b(password|pass|pwd|auth|token|secret)\s*([=:])\s*([^\s,;]+)/gi, '$1$2[redacted]')
+}
+
 export async function sendSmtpEmail(details: {
-  context: 'Job application' | 'Hiring requirement'
+  context: 'Job application' | 'Application status update' | 'Hiring requirement'
   referenceId: string
   recipientType: EmailRecipientType
   to: string
   subject: string
   text: string
+  html?: string
   attachments?: Array<{ filename: string; content: Buffer }>
 }): Promise<EmailDeliveryStatus> {
   if (!transporter || !env.EMAIL_FROM) return 'not_configured'
@@ -51,6 +59,7 @@ export async function sendSmtpEmail(details: {
         to: details.to,
         subject: details.subject,
         text: details.text,
+        ...(details.html ? { html: details.html } : {}),
         ...(details.attachments ? { attachments: details.attachments } : {}),
       })
       return 'sent'
@@ -59,10 +68,18 @@ export async function sendSmtpEmail(details: {
         await new Promise((resolve) => setTimeout(resolve, 500 * (attempt + 1)))
         continue
       }
+      const smtpError =
+        error && typeof error === 'object'
+          ? (error as { code?: unknown; responseCode?: unknown })
+          : undefined
       console.error(`${details.context} email delivery failed.`, {
         referenceId: details.referenceId,
         recipientType: details.recipientType,
-        error: error instanceof Error ? error.message : 'Unknown SMTP error',
+        ...(typeof smtpError?.code === 'string' ? { code: smtpError.code } : {}),
+        ...(typeof smtpError?.responseCode === 'number'
+          ? { responseCode: smtpError.responseCode }
+          : {}),
+        error: sanitizeSmtpErrorMessage(error),
       })
       return 'failed'
     }

@@ -1,6 +1,7 @@
 import type { RequestHandler } from 'express'
 import type { ParamsDictionary } from 'express-serve-static-core'
 import {
+  createAdminEmployer,
   getAdminEmployerStatistics,
   getAdminEmployers,
   updateAdminEmployerStatus,
@@ -10,7 +11,10 @@ import type {
   AdminEmployerStatistics,
   DataResponse,
 } from '../types/adminEmployers.types.js'
-import type { EmployerStatusUpdateInput } from '../validators/adminEmployers.validator.js'
+import type {
+  CreateAdminEmployerInput,
+  EmployerStatusUpdateInput,
+} from '../validators/adminEmployers.validator.js'
 
 type IdParams = { id: string }
 
@@ -44,6 +48,20 @@ export const updateEmployerStatus: RequestHandler<
   try {
     response.status(200).json({
       data: await updateAdminEmployerStatus(request.params.id, request.body.status),
+    })
+  } catch (error) {
+    next(error)
+  }
+}
+
+export const createEmployer: RequestHandler<
+  ParamsDictionary,
+  DataResponse<AdminEmployerRecord>,
+  CreateAdminEmployerInput
+> = async (request, response, next) => {
+  try {
+    response.status(201).json({
+      data: await createAdminEmployer(request.body),
     })
   } catch (error) {
     next(error)

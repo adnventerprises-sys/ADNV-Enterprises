@@ -39,6 +39,20 @@ export interface AdminEmployerStatistics {
   inactiveEmployers: number
 }
 
+export interface CreateAdminEmployerInput {
+  companyName: string
+  companyLocation: string
+  contactPerson: string
+  officialEmail: string
+  mobile: string
+  industry?: string | null
+  companyType?: string | null
+  companyWebsite?: string | null
+  designation?: string | null
+  aboutCompany?: string | null
+  status?: AdminEmployerStatus
+}
+
 export function getAdminEmployers(signal?: AbortSignal): Promise<AdminEmployerRecord[]> {
   return apiRequest<AdminEmployerRecord[]>('/admin/employers', { signal })
 }
@@ -47,6 +61,15 @@ export function getAdminEmployerStatistics(
   signal?: AbortSignal,
 ): Promise<AdminEmployerStatistics> {
   return apiRequest<AdminEmployerStatistics>('/admin/employers/stats', { signal })
+}
+
+export function createAdminEmployer(
+  input: CreateAdminEmployerInput,
+): Promise<AdminEmployerRecord> {
+  return apiRequest<AdminEmployerRecord>('/admin/employers', {
+    method: 'POST',
+    body: input,
+  })
 }
 
 export function updateAdminEmployerStatus(

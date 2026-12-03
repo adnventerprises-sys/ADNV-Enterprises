@@ -38,6 +38,8 @@ export interface AdminJobStatistics {
 export interface AdminEmployerOption {
   id: string
   companyName: string
+  companyLocation: string
+  industry: string | null
 }
 
 export type AdminJobDetails = Omit<CreateJobInput, 'status'> & {

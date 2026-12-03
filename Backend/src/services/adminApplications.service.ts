@@ -5,11 +5,14 @@ import { HttpError } from '../utils/http-error.js'
 import type {
   AdminApplicationResponse,
   AdminApplicationStatistics,
+  AdminApplicationStatusUpdateResponse,
+  ApplicationStatusEmailStatus,
 } from '../types/adminApplications.types.js'
 import type {
   ApplicationListQuery,
   ApplicationStatusInput,
 } from '../validators/adminApplications.validator.js'
+import { sendApplicationStatusUpdateEmail } from './applicationEmail.service.js'
 import { readStoredResume } from './resumeStorage.service.js'
 
 const applicationSelect = {
@@ -207,21 +210,92 @@ export async function getApplicationResume(id: string) {
 export async function updateApplicationStatus(
   id: string,
   input: ApplicationStatusInput,
-) {
+): Promise<AdminApplicationStatusUpdateResponse> {
+  let previousStatus: ApplicationStatus
+  let application: ApplicationRecord
+  let statusChanged: boolean
+
   try {
-    const application = await prisma.jobApplication.update({
-      where: { id },
-      data: { status: input.status },
-      select: applicationSelect,
-    })
-    return toResponse(application)
+    const result = await prisma.$transaction(
+      async (transaction) => {
+        const existing = await transaction.jobApplication.findUnique({
+          where: { id },
+          select: applicationSelect,
+        })
+        if (!existing) {
+          throw new HttpError(404, 'APPLICATION_NOT_FOUND', 'Application was not found.')
+        }
+
+        if (existing.status === input.status) {
+          return {
+            previousStatus: existing.status,
+            application: existing,
+            statusChanged: false,
+          }
+        }
+
+        const updated = await transaction.jobApplication.update({
+          where: { id },
+          data: { status: input.status },
+          select: applicationSelect,
+        })
+        return {
+          previousStatus: existing.status,
+          application: updated,
+          statusChanged: true,
+        }
+      },
+      { isolationLevel: Prisma.TransactionIsolationLevel.Serializable },
+    )
+    previousStatus = result.previousStatus
+    application = result.application
+    statusChanged = result.statusChanged
   } catch (error) {
-    if (
-      error instanceof Prisma.PrismaClientKnownRequestError &&
-      error.code === 'P2025'
-    ) {
-      throw new HttpError(404, 'APPLICATION_NOT_FOUND', 'Application was not found.')
+    if (error instanceof Prisma.PrismaClientKnownRequestError) {
+      if (error.code === 'P2025') {
+        throw new HttpError(404, 'APPLICATION_NOT_FOUND', 'Application was not found.')
+      }
+      if (error.code === 'P2034') {
+        throw new HttpError(
+          409,
+          'CONCURRENT_UPDATE',
+          'The request conflicted with another update. Please retry.',
+        )
+      }
     }
     throw error
+  }
+
+  const recipient = application.applicantEmail.trim()
+  let emailStatus: ApplicationStatusEmailStatus = 'skipped'
+
+  if (statusChanged) {
+    try {
+      emailStatus = recipient
+        ? await sendApplicationStatusUpdateEmail({
+            applicationId: application.id,
+            candidateName: application.applicantName,
+            candidateEmail: recipient,
+            jobTitle: application.job.title,
+            companyName: application.job.employerProfile.companyName,
+            previousStatus,
+            newStatus: application.status,
+          })
+        : 'failed'
+    } catch {
+      console.error('Application status update email delivery failed unexpectedly.', {
+        referenceId: application.id,
+        recipientType: 'candidate',
+      })
+      emailStatus = 'failed'
+    }
+  }
+
+  return {
+    ...toResponse(application),
+    emailNotification: {
+      status: emailStatus,
+      recipient,
+    },
   }
 }

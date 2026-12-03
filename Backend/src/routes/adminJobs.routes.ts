@@ -14,6 +14,7 @@ import { authorize } from '../middlewares/authorize.js'
 import { validate } from '../middlewares/validate.js'
 import {
   createJobSchema,
+  employerOptionQuerySchema,
   jobIdSchema,
   jobListQuerySchema,
   jobStatusUpdateSchema,
@@ -24,7 +25,7 @@ export const adminJobsRouter = Router()
 
 adminJobsRouter.use(authenticate, authorize(UserRole.ADMIN))
 adminJobsRouter.get('/stats', jobStatistics)
-adminJobsRouter.get('/employers', listEmployers)
+adminJobsRouter.get('/employers', validate(employerOptionQuerySchema, 'query'), listEmployers)
 adminJobsRouter.get('/', validate(jobListQuerySchema, 'query'), listJobs)
 adminJobsRouter.post('/', validate(createJobSchema), createJob)
 adminJobsRouter.get('/:id', validate(jobIdSchema, 'params'), getJob)

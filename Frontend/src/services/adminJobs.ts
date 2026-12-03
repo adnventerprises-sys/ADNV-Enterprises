@@ -40,6 +40,8 @@ export interface AdminJobStatistics {
 export interface AdminJobEmployer {
   id: string
   companyName: string
+  companyLocation?: string
+  industry?: string | null
 }
 
 export interface AdminJobFields {
@@ -122,8 +124,16 @@ export function getAdminJobStatistics(
 
 export function getAdminJobEmployers(
   signal?: AbortSignal,
+  search?: string,
 ): Promise<AdminJobEmployer[]> {
-  return apiRequest<AdminJobEmployer[]>('/admin/jobs/employers', { signal })
+  const params = new URLSearchParams()
+  const trimmed = search?.trim()
+  if (trimmed) params.set('search', trimmed)
+  const query = params.toString()
+  return apiRequest<AdminJobEmployer[]>(
+    `/admin/jobs/employers${query ? `?${query}` : ''}`,
+    { signal },
+  )
 }
 
 export function createAdminJob(input: AdminJobInput): Promise<AdminJobRecord> {

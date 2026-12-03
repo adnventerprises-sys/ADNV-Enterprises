@@ -1,5 +1,7 @@
+import bcrypt from 'bcryptjs'
+import { randomBytes } from 'node:crypto'
 import { Prisma } from '../generated/prisma/client.js'
-import { EmployerStatus } from '../generated/prisma/enums.js'
+import { EmployerStatus, UserRole } from '../generated/prisma/enums.js'
 import { prisma } from '../config/prisma.js'
 import { HttpError } from '../utils/http-error.js'
 import type {
@@ -8,6 +10,7 @@ import type {
   AdminEmployerStatus,
 } from '../types/adminEmployers.types.js'
 import { toAdminEmployerStatus } from '../types/adminEmployers.types.js'
+import type { CreateAdminEmployerInput } from '../validators/adminEmployers.validator.js'
 
 const employerInclude = {
   user: { select: { email: true, mobile: true } },
@@ -106,6 +109,90 @@ export async function updateAdminEmployerStatus(
       error.code === 'P2025'
     ) {
       throw new HttpError(404, 'EMPLOYER_NOT_FOUND', 'Employer was not found.')
+    }
+    throw error
+  }
+}
+
+export async function createAdminEmployer(
+  input: CreateAdminEmployerInput,
+): Promise<AdminEmployerRecord> {
+  // Generate a random hash for admin-created employer accounts so the User relation
+  // has a valid non-guessable credential without requiring an admin-chosen password.
+  const passwordHash = await bcrypt.hash(randomBytes(32).toString('hex'), 12)
+
+  try {
+    const employer = await prisma.$transaction(
+      async (transaction) => {
+        const existingUser = await transaction.user.findFirst({
+          where: { email: { equals: input.officialEmail, mode: 'insensitive' } },
+          select: { id: true },
+        })
+        if (existingUser) {
+          throw new HttpError(
+            409,
+            'EMAIL_ALREADY_REGISTERED',
+            'An account with this official email address already exists.',
+          )
+        }
+
+        const user = await transaction.user.create({
+          data: {
+            email: input.officialEmail,
+            mobile: input.mobile,
+            passwordHash,
+            role: UserRole.EMPLOYER,
+            employerProfile: {
+              create: {
+                companyName: input.companyName,
+                companyLocation: input.companyLocation,
+                contactPerson: input.contactPerson,
+                industry: input.industry ?? null,
+                companyType: input.companyType ?? null,
+                companyWebsite: input.companyWebsite ?? null,
+                designation: input.designation ?? null,
+                aboutCompany: input.aboutCompany ?? null,
+                status: statusByLabel[input.status],
+              },
+            },
+          },
+          select: {
+            employerProfile: {
+              include: employerInclude,
+            },
+          },
+        })
+
+        if (!user.employerProfile) {
+          throw new HttpError(
+            500,
+            'EMPLOYER_CREATION_FAILED',
+            'Employer profile could not be created.',
+          )
+        }
+
+        return user.employerProfile
+      },
+      { isolationLevel: Prisma.TransactionIsolationLevel.Serializable },
+    )
+
+    return toAdminEmployer(employer)
+  } catch (error) {
+    if (error instanceof Prisma.PrismaClientKnownRequestError) {
+      if (error.code === 'P2002') {
+        throw new HttpError(
+          409,
+          'EMAIL_ALREADY_REGISTERED',
+          'An account with this official email address already exists.',
+        )
+      }
+      if (error.code === 'P2034') {
+        throw new HttpError(
+          409,
+          'CONCURRENT_UPDATE',
+          'The request conflicted with another update. Please retry.',
+        )
+      }
     }
     throw error
   }

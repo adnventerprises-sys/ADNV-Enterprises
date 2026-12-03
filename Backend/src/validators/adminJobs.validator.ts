@@ -121,6 +121,14 @@ const optionalQueryText = z.preprocess(
   z.string().trim().optional(),
 )
 
+export const employerOptionQuerySchema = z
+  .object({
+    search: optionalQueryText,
+  })
+  .strict()
+
+export type EmployerOptionQuery = z.infer<typeof employerOptionQuerySchema>
+
 export const jobListQuerySchema = z
   .object({
     title: optionalQueryText,

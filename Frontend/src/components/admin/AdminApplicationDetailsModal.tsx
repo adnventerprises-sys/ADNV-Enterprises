@@ -62,6 +62,11 @@ export interface AdminApplicationRecord {
   coverLetter: string | null
 }
 
+export interface ApplicationStatusNotice {
+  tone: 'success' | 'warning'
+  message: string
+}
+
 export interface AdminApplicationDetailsModalProps {
   application: AdminApplicationRecord | null
   onClose: () => void
@@ -71,6 +76,7 @@ export interface AdminApplicationDetailsModalProps {
   isDownloadingResume: boolean
   isLoading: boolean
   error: string | null
+  statusNotice?: ApplicationStatusNotice | null
 }
 
 export function AdminApplicationDetailsModal({
@@ -82,6 +88,7 @@ export function AdminApplicationDetailsModal({
   isDownloadingResume,
   isLoading,
   error,
+  statusNotice,
 }: AdminApplicationDetailsModalProps) {
   if (!application) return null
   return (
@@ -94,6 +101,7 @@ export function AdminApplicationDetailsModal({
       isDownloadingResume={isDownloadingResume}
       isLoading={isLoading}
       error={error}
+      statusNotice={statusNotice}
     />
   )
 }
@@ -107,6 +115,7 @@ function ApplicationDetailsDialog({
   isDownloadingResume,
   isLoading,
   error,
+  statusNotice,
 }: AdminApplicationDetailsModalProps & { application: AdminApplicationRecord }) {
   const [nextStatus, setNextStatus] = useState(application.status)
 
@@ -271,6 +280,18 @@ function ApplicationDetailsDialog({
           <p role="alert" className="mt-4 text-sm text-error">
             {error}
           </p>
+        )}
+        {statusNotice && (
+          <div
+            role={statusNotice.tone === 'warning' ? 'alert' : 'status'}
+            className={`mt-4 rounded-lg border p-3 text-sm ${
+              statusNotice.tone === 'warning'
+                ? 'border-error/30 bg-error/5 text-error'
+                : 'border-secondary/30 bg-secondary/5 text-primary'
+            }`}
+          >
+            {statusNotice.message}
+          </div>
         )}
         {isLoading && (
           <p role="status" className="mt-4 text-sm text-text-secondary">
