@@ -87,6 +87,13 @@ export function AdminIndustries() {
   const [isLoading, setIsLoading] = useState(true)
   const [refreshKey, setRefreshKey] = useState(0)
   const previousSearchRef = useRef(searchQuery)
+  const actionErrorRef = useRef<HTMLDivElement | null>(null)
+
+  useEffect(() => {
+    if (actionError) {
+      actionErrorRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' })
+    }
+  }, [actionError])
 
   useEffect(() => {
     const controller = new AbortController()
@@ -251,32 +258,6 @@ export function AdminIndustries() {
         ))}
       </div>
 
-      {feedback && (
-        <div role="status" className="rounded-lg border border-secondary/30 bg-secondary/5 p-3 text-sm text-primary">
-          {feedback}
-        </div>
-      )}
-      {actionError && (
-        <div
-          role="alert"
-          className="flex flex-col justify-between gap-3 rounded-lg border border-error/30 bg-error/5 p-3 text-sm text-error sm:flex-row sm:items-center"
-        >
-          <div className="space-y-1">
-            <p className="font-medium">{actionError.message}</p>
-            {actionError.details && <p className="text-xs">{actionError.details}</p>}
-          </div>
-          {actionError.canDeactivate && actionError.industry && (
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              onClick={() => void toggleStatus(actionError.industry!)}
-            >
-              Deactivate Instead
-            </Button>
-          )}
-        </div>
-      )}
       {loadError && (
         <div role="alert" className="flex items-center justify-between gap-3 rounded-lg border border-error/30 bg-error/5 p-3 text-sm text-error">
           <span>{loadError}</span>
@@ -347,6 +328,34 @@ export function AdminIndustries() {
           </div>
         </div>
       </Card>
+
+      {feedback && (
+        <div role="status" className="rounded-lg border border-secondary/30 bg-secondary/5 p-3 text-sm text-primary">
+          {feedback}
+        </div>
+      )}
+      {actionError && (
+        <div
+          ref={actionErrorRef}
+          role="alert"
+          className="flex flex-col justify-between gap-3 rounded-lg border border-error/30 bg-error/5 p-3 text-sm text-error sm:flex-row sm:items-center"
+        >
+          <div className="space-y-1">
+            <p className="font-medium">{actionError.message}</p>
+            {actionError.details && <p className="text-xs">{actionError.details}</p>}
+          </div>
+          {actionError.canDeactivate && actionError.industry && (
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={() => void toggleStatus(actionError.industry!)}
+            >
+              Deactivate Instead
+            </Button>
+          )}
+        </div>
+      )}
 
       {/* Industry Table */}
       <Card hoverable={false} className="overflow-x-auto p-0">
