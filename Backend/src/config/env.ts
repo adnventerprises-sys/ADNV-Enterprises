@@ -24,6 +24,10 @@ const envSchema = z.object({
   SMTP_USER: optionalValue(z.string().min(1)),
   SMTP_PASSWORD: optionalValue(z.string().min(1)),
   EMAIL_FROM: optionalValue(z.string().email()),
+  EMAIL_LOGO_URL: z
+    .string()
+    .url()
+    .default('https://adnv-backend.vercel.app/brand/adnv-logo.jpg'),
   ADMIN_APPLICATION_NOTIFICATION_EMAIL: z
     .string()
     .email()
@@ -46,6 +50,16 @@ const envSchema = z.object({
         code: 'custom',
         path: ['RESUME_STORAGE_PATH'],
         message: 'Set RESUME_STORAGE_PATH to private persistent storage in production.',
+      })
+    }
+    if (
+      !config.EMAIL_LOGO_URL.startsWith('https://') ||
+      /^https?:\/\/(localhost|127\.0\.0\.1)(:|\/|$)/i.test(config.EMAIL_LOGO_URL)
+    ) {
+      context.addIssue({
+        code: 'custom',
+        path: ['EMAIL_LOGO_URL'],
+        message: 'Set EMAIL_LOGO_URL to a public HTTPS URL (never localhost) in production.',
       })
     }
   }

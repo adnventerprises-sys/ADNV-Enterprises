@@ -5,6 +5,7 @@ import type { RequestHandler } from 'express'
 import type { HelmetOptions } from 'helmet'
 import { rateLimit } from 'express-rate-limit'
 import { env } from './config/env.js'
+import { ADNV_LOGO_JPEG_BUFFER } from './assets/adnvLogo.js'
 import { errorHandler } from './middlewares/error-handler.js'
 import { adminAuthRouter } from './routes/adminAuth.routes.js'
 import { adminDashboardRouter } from './routes/adminDashboard.routes.js'
@@ -85,6 +86,13 @@ const publicSubmissionRateLimiter = rateLimit({
 
 app.get('/health', (_request, response) => {
   response.status(200).json({ status: 'ok' })
+})
+
+app.get('/brand/adnv-logo.jpg', (_request, response) => {
+  response.setHeader('Content-Type', 'image/jpeg')
+  response.setHeader('Cache-Control', 'public, max-age=86400, stale-while-revalidate=604800')
+  response.setHeader('Cross-Origin-Resource-Policy', 'cross-origin')
+  response.status(200).send(ADNV_LOGO_JPEG_BUFFER)
 })
 
 app.use('/api/v1/admin/auth', authenticationRateLimiter)
