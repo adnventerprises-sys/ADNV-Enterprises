@@ -41,6 +41,7 @@ export type ServiceMinAggregateOutputType = {
   shortDescription: string | null
   fullDescription: string | null
   iconName: string | null
+  imageUrl: string | null
   displayOrder: number | null
   status: $Enums.CatalogStatus | null
   createdAt: Date | null
@@ -54,6 +55,7 @@ export type ServiceMaxAggregateOutputType = {
   shortDescription: string | null
   fullDescription: string | null
   iconName: string | null
+  imageUrl: string | null
   displayOrder: number | null
   status: $Enums.CatalogStatus | null
   createdAt: Date | null
@@ -67,6 +69,7 @@ export type ServiceCountAggregateOutputType = {
   shortDescription: number
   fullDescription: number
   iconName: number
+  imageUrl: number
   displayOrder: number
   status: number
   createdAt: number
@@ -90,6 +93,7 @@ export type ServiceMinAggregateInputType = {
   shortDescription?: true
   fullDescription?: true
   iconName?: true
+  imageUrl?: true
   displayOrder?: true
   status?: true
   createdAt?: true
@@ -103,6 +107,7 @@ export type ServiceMaxAggregateInputType = {
   shortDescription?: true
   fullDescription?: true
   iconName?: true
+  imageUrl?: true
   displayOrder?: true
   status?: true
   createdAt?: true
@@ -116,6 +121,7 @@ export type ServiceCountAggregateInputType = {
   shortDescription?: true
   fullDescription?: true
   iconName?: true
+  imageUrl?: true
   displayOrder?: true
   status?: true
   createdAt?: true
@@ -216,6 +222,7 @@ export type ServiceGroupByOutputType = {
   shortDescription: string
   fullDescription: string | null
   iconName: string
+  imageUrl: string | null
   displayOrder: number
   status: $Enums.CatalogStatus
   createdAt: Date
@@ -252,6 +259,7 @@ export type ServiceWhereInput = {
   shortDescription?: Prisma.StringFilter<"Service"> | string
   fullDescription?: Prisma.StringNullableFilter<"Service"> | string | null
   iconName?: Prisma.StringFilter<"Service"> | string
+  imageUrl?: Prisma.StringNullableFilter<"Service"> | string | null
   displayOrder?: Prisma.IntFilter<"Service"> | number
   status?: Prisma.EnumCatalogStatusFilter<"Service"> | $Enums.CatalogStatus
   createdAt?: Prisma.DateTimeFilter<"Service"> | Date | string
@@ -265,6 +273,7 @@ export type ServiceOrderByWithRelationInput = {
   shortDescription?: Prisma.SortOrder
   fullDescription?: Prisma.SortOrderInput | Prisma.SortOrder
   iconName?: Prisma.SortOrder
+  imageUrl?: Prisma.SortOrderInput | Prisma.SortOrder
   displayOrder?: Prisma.SortOrder
   status?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -281,6 +290,7 @@ export type ServiceWhereUniqueInput = Prisma.AtLeast<{
   shortDescription?: Prisma.StringFilter<"Service"> | string
   fullDescription?: Prisma.StringNullableFilter<"Service"> | string | null
   iconName?: Prisma.StringFilter<"Service"> | string
+  imageUrl?: Prisma.StringNullableFilter<"Service"> | string | null
   displayOrder?: Prisma.IntFilter<"Service"> | number
   status?: Prisma.EnumCatalogStatusFilter<"Service"> | $Enums.CatalogStatus
   createdAt?: Prisma.DateTimeFilter<"Service"> | Date | string
@@ -294,6 +304,7 @@ export type ServiceOrderByWithAggregationInput = {
   shortDescription?: Prisma.SortOrder
   fullDescription?: Prisma.SortOrderInput | Prisma.SortOrder
   iconName?: Prisma.SortOrder
+  imageUrl?: Prisma.SortOrderInput | Prisma.SortOrder
   displayOrder?: Prisma.SortOrder
   status?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -315,6 +326,7 @@ export type ServiceScalarWhereWithAggregatesInput = {
   shortDescription?: Prisma.StringWithAggregatesFilter<"Service"> | string
   fullDescription?: Prisma.StringNullableWithAggregatesFilter<"Service"> | string | null
   iconName?: Prisma.StringWithAggregatesFilter<"Service"> | string
+  imageUrl?: Prisma.StringNullableWithAggregatesFilter<"Service"> | string | null
   displayOrder?: Prisma.IntWithAggregatesFilter<"Service"> | number
   status?: Prisma.EnumCatalogStatusWithAggregatesFilter<"Service"> | $Enums.CatalogStatus
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"Service"> | Date | string
@@ -328,6 +340,7 @@ export type ServiceCreateInput = {
   shortDescription: string
   fullDescription?: string | null
   iconName: string
+  imageUrl?: string | null
   displayOrder: number
   status?: $Enums.CatalogStatus
   createdAt?: Date | string
@@ -341,6 +354,7 @@ export type ServiceUncheckedCreateInput = {
   shortDescription: string
   fullDescription?: string | null
   iconName: string
+  imageUrl?: string | null
   displayOrder: number
   status?: $Enums.CatalogStatus
   createdAt?: Date | string
@@ -354,6 +368,7 @@ export type ServiceUpdateInput = {
   shortDescription?: Prisma.StringFieldUpdateOperationsInput | string
   fullDescription?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   iconName?: Prisma.StringFieldUpdateOperationsInput | string
+  imageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   displayOrder?: Prisma.IntFieldUpdateOperationsInput | number
   status?: Prisma.EnumCatalogStatusFieldUpdateOperationsInput | $Enums.CatalogStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -367,6 +382,7 @@ export type ServiceUncheckedUpdateInput = {
   shortDescription?: Prisma.StringFieldUpdateOperationsInput | string
   fullDescription?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   iconName?: Prisma.StringFieldUpdateOperationsInput | string
+  imageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   displayOrder?: Prisma.IntFieldUpdateOperationsInput | number
   status?: Prisma.EnumCatalogStatusFieldUpdateOperationsInput | $Enums.CatalogStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -380,6 +396,7 @@ export type ServiceCreateManyInput = {
   shortDescription: string
   fullDescription?: string | null
   iconName: string
+  imageUrl?: string | null
   displayOrder: number
   status?: $Enums.CatalogStatus
   createdAt?: Date | string
@@ -393,6 +410,7 @@ export type ServiceUpdateManyMutationInput = {
   shortDescription?: Prisma.StringFieldUpdateOperationsInput | string
   fullDescription?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   iconName?: Prisma.StringFieldUpdateOperationsInput | string
+  imageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   displayOrder?: Prisma.IntFieldUpdateOperationsInput | number
   status?: Prisma.EnumCatalogStatusFieldUpdateOperationsInput | $Enums.CatalogStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -406,6 +424,7 @@ export type ServiceUncheckedUpdateManyInput = {
   shortDescription?: Prisma.StringFieldUpdateOperationsInput | string
   fullDescription?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   iconName?: Prisma.StringFieldUpdateOperationsInput | string
+  imageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   displayOrder?: Prisma.IntFieldUpdateOperationsInput | number
   status?: Prisma.EnumCatalogStatusFieldUpdateOperationsInput | $Enums.CatalogStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -419,6 +438,7 @@ export type ServiceCountOrderByAggregateInput = {
   shortDescription?: Prisma.SortOrder
   fullDescription?: Prisma.SortOrder
   iconName?: Prisma.SortOrder
+  imageUrl?: Prisma.SortOrder
   displayOrder?: Prisma.SortOrder
   status?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -436,6 +456,7 @@ export type ServiceMaxOrderByAggregateInput = {
   shortDescription?: Prisma.SortOrder
   fullDescription?: Prisma.SortOrder
   iconName?: Prisma.SortOrder
+  imageUrl?: Prisma.SortOrder
   displayOrder?: Prisma.SortOrder
   status?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -449,6 +470,7 @@ export type ServiceMinOrderByAggregateInput = {
   shortDescription?: Prisma.SortOrder
   fullDescription?: Prisma.SortOrder
   iconName?: Prisma.SortOrder
+  imageUrl?: Prisma.SortOrder
   displayOrder?: Prisma.SortOrder
   status?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -468,6 +490,7 @@ export type ServiceSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs 
   shortDescription?: boolean
   fullDescription?: boolean
   iconName?: boolean
+  imageUrl?: boolean
   displayOrder?: boolean
   status?: boolean
   createdAt?: boolean
@@ -481,6 +504,7 @@ export type ServiceSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Exten
   shortDescription?: boolean
   fullDescription?: boolean
   iconName?: boolean
+  imageUrl?: boolean
   displayOrder?: boolean
   status?: boolean
   createdAt?: boolean
@@ -494,6 +518,7 @@ export type ServiceSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Exten
   shortDescription?: boolean
   fullDescription?: boolean
   iconName?: boolean
+  imageUrl?: boolean
   displayOrder?: boolean
   status?: boolean
   createdAt?: boolean
@@ -507,13 +532,14 @@ export type ServiceSelectScalar = {
   shortDescription?: boolean
   fullDescription?: boolean
   iconName?: boolean
+  imageUrl?: boolean
   displayOrder?: boolean
   status?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }
 
-export type ServiceOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "name" | "slug" | "shortDescription" | "fullDescription" | "iconName" | "displayOrder" | "status" | "createdAt" | "updatedAt", ExtArgs["result"]["service"]>
+export type ServiceOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "name" | "slug" | "shortDescription" | "fullDescription" | "iconName" | "imageUrl" | "displayOrder" | "status" | "createdAt" | "updatedAt", ExtArgs["result"]["service"]>
 
 export type $ServicePayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "Service"
@@ -525,6 +551,7 @@ export type $ServicePayload<ExtArgs extends runtime.Types.Extensions.InternalArg
     shortDescription: string
     fullDescription: string | null
     iconName: string
+    imageUrl: string | null
     displayOrder: number
     status: $Enums.CatalogStatus
     createdAt: Date
@@ -958,6 +985,7 @@ export interface ServiceFieldRefs {
   readonly shortDescription: Prisma.FieldRef<"Service", 'String'>
   readonly fullDescription: Prisma.FieldRef<"Service", 'String'>
   readonly iconName: Prisma.FieldRef<"Service", 'String'>
+  readonly imageUrl: Prisma.FieldRef<"Service", 'String'>
   readonly displayOrder: Prisma.FieldRef<"Service", 'Int'>
   readonly status: Prisma.FieldRef<"Service", 'CatalogStatus'>
   readonly createdAt: Prisma.FieldRef<"Service", 'DateTime'>

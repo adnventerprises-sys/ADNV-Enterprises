@@ -1,6 +1,8 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import { X } from 'lucide-react'
+import { getDefaultServiceImage } from '../../utils/publicCatalog'
 import { Button, Card } from '../ui'
+import { CatalogImageField } from './CatalogImageField'
 
 export interface AdminServiceItem {
   id: string
@@ -9,6 +11,7 @@ export interface AdminServiceItem {
   shortDescription: string
   fullDescription: string
   iconName: string
+  imageUrl: string | null
   displayOrder: number
   status: 'Active' | 'Inactive'
 }
@@ -48,6 +51,7 @@ export function ServiceFormModal({
   const [shortDescription, setShortDescription] = useState('')
   const [fullDescription, setFullDescription] = useState('')
   const [iconName, setIconName] = useState<string>('Users')
+  const [imageUrl, setImageUrl] = useState<string | null>(null)
   const [displayOrder, setDisplayOrder] = useState('1')
   const [status, setStatus] = useState<'Active' | 'Inactive'>('Active')
   const [error, setError] = useState<string | undefined>(undefined)
@@ -60,6 +64,7 @@ export function ServiceFormModal({
       setShortDescription(editingItem.shortDescription)
       setFullDescription(editingItem.fullDescription)
       setIconName(editingItem.iconName)
+      setImageUrl(editingItem.imageUrl ?? null)
       setDisplayOrder(String(editingItem.displayOrder))
       setStatus(editingItem.status)
     } else {
@@ -68,6 +73,7 @@ export function ServiceFormModal({
       setShortDescription('')
       setFullDescription('')
       setIconName('Users')
+      setImageUrl(null)
       setDisplayOrder(String(nextDisplayOrder))
       setStatus('Active')
     }
@@ -116,6 +122,7 @@ export function ServiceFormModal({
         shortDescription: trimmedShort,
         fullDescription: fullDescription.trim() || trimmedShort,
         iconName,
+        imageUrl: imageUrl?.trim() || null,
         displayOrder: Math.max(1, Number(displayOrder) || 1),
         status,
       })
@@ -239,6 +246,14 @@ export function ServiceFormModal({
               </select>
             </div>
           </div>
+
+          <CatalogImageField
+            id="srvImage"
+            label="Service Picture"
+            value={imageUrl}
+            fallbackImage={getDefaultServiceImage({ slug, name, iconName })}
+            onChange={setImageUrl}
+          />
 
           <div>
             <label htmlFor="srvShortDesc" className={labelClass}>

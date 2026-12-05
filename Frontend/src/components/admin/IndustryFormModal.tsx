@@ -1,6 +1,8 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import { X } from 'lucide-react'
+import { getDefaultIndustryImage } from '../../utils/publicCatalog'
 import { Button, Card } from '../ui'
+import { CatalogImageField } from './CatalogImageField'
 
 export interface AdminIndustryItem {
   id: string
@@ -8,6 +10,7 @@ export interface AdminIndustryItem {
   slug: string
   description: string
   iconName: string
+  imageUrl: string | null
   exampleRoles: string[]
   displayOrder: number
   status: 'Active' | 'Inactive'
@@ -47,6 +50,7 @@ export function IndustryFormModal({
   const [slug, setSlug] = useState('')
   const [description, setDescription] = useState('')
   const [iconName, setIconName] = useState<string>('Factory')
+  const [imageUrl, setImageUrl] = useState<string | null>(null)
   const [rolesText, setRolesText] = useState('')
   const [displayOrder, setDisplayOrder] = useState('1')
   const [status, setStatus] = useState<'Active' | 'Inactive'>('Active')
@@ -59,6 +63,7 @@ export function IndustryFormModal({
       setSlug(editingItem.slug)
       setDescription(editingItem.description)
       setIconName(editingItem.iconName)
+      setImageUrl(editingItem.imageUrl ?? null)
       setRolesText(editingItem.exampleRoles.join(', '))
       setDisplayOrder(String(editingItem.displayOrder))
       setStatus(editingItem.status)
@@ -67,6 +72,7 @@ export function IndustryFormModal({
       setSlug('')
       setDescription('')
       setIconName('Factory')
+      setImageUrl(null)
       setRolesText('')
       setDisplayOrder(String(nextDisplayOrder))
       setStatus('Active')
@@ -119,6 +125,7 @@ export function IndustryFormModal({
         slug: trimmedSlug,
         description: trimmedDesc,
         iconName,
+        imageUrl: imageUrl?.trim() || null,
         exampleRoles: roles,
         displayOrder: Math.max(1, Number(displayOrder) || 1),
         status,
@@ -243,6 +250,14 @@ export function IndustryFormModal({
               </select>
             </div>
           </div>
+
+          <CatalogImageField
+            id="indImage"
+            label="Industry Picture"
+            value={imageUrl}
+            fallbackImage={getDefaultIndustryImage({ slug, name, iconName })}
+            onChange={setImageUrl}
+          />
 
           <div>
             <label htmlFor="indDesc" className={labelClass}>

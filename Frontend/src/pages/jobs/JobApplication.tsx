@@ -23,6 +23,45 @@ const QUALIFICATION_OPTIONS = [
   'Other',
 ] as const
 
+const ITI_ENGINEERING_TRADES = [
+  'Electrician',
+  'Fitter',
+  'Welder',
+  'Turner',
+  'Machinist',
+  'Mechanic Motor Vehicle',
+  'Diesel Mechanic',
+  'Plumber',
+  'Draughtsman Civil',
+  'Electronics Mechanic',
+  'Refrigeration and AC Technician',
+] as const
+
+const ITI_NON_ENGINEERING_TRADES = [
+  'COPA (Computer Operator and Programming Assistant)',
+  'Stenography',
+  'Dress Making',
+  'Fashion Design',
+  'Cosmetology',
+  'Desktop Publishing',
+  'Food Production',
+  'Computer Hardware and Networking',
+] as const
+
+const DIPLOMA_BRANCHES = [
+  'Civil Engineering',
+  'Mechanical Engineering',
+  'Electrical and Electronics Engineering (EEE)',
+  'Electronics and Communication Engineering (ECE)',
+  'Computer Science Engineering (CSE)',
+  'Automobile Engineering',
+  'Chemical Engineering',
+  'Biomedical Engineering',
+  'Information Technology (IT)',
+] as const
+
+type ItiTradeCategory = '' | 'Engineering Trades' | 'Non-Engineering Trades'
+
 const EXPERIENCE_OPTIONS = [
   'Fresher',
   '0–1 Years',
@@ -64,7 +103,9 @@ interface ApplicationFormState {
   gender: string
   currentLocation: string
   qualification: string
+  itiTradeCategory: ItiTradeCategory
   specialization: string
+  customSpecialization: string
   institution: string
   graduationYear: string
   experienceLevel: string
@@ -84,7 +125,9 @@ const INITIAL_FORM_STATE: ApplicationFormState = {
   gender: '',
   currentLocation: '',
   qualification: '',
+  itiTradeCategory: '',
   specialization: '',
+  customSpecialization: '',
   institution: '',
   graduationYear: '',
   experienceLevel: '',
@@ -296,6 +339,27 @@ export function JobApplication() {
     setSubmitError(null)
     try {
       const dataBase64 = await readFileAsBase64(resumeFile)
+      const resolvedSpecialization = (() => {
+        if (form.qualification === 'ITI') {
+          const chosenTrade =
+            form.specialization === 'Other'
+              ? form.customSpecialization.trim()
+              : form.specialization.trim()
+          if (!chosenTrade) return form.itiTradeCategory || null
+          return form.itiTradeCategory
+            ? `${form.itiTradeCategory} - ${chosenTrade}`
+            : chosenTrade
+        }
+        if (form.qualification === 'Diploma') {
+          const chosenBranch =
+            form.specialization === 'Other'
+              ? form.customSpecialization.trim()
+              : form.specialization.trim()
+          return chosenBranch || null
+        }
+        return form.specialization.trim() || null
+      })()
+
       const result = await submitJobApplication(id, {
         applicantName: form.fullName.trim(),
         applicantEmail: form.email.trim(),
@@ -304,7 +368,7 @@ export function JobApplication() {
         dateOfBirth: form.dob || null,
         gender: form.gender || null,
         qualification: form.qualification,
-        specialization: form.specialization.trim() || null,
+        specialization: resolvedSpecialization,
         institution: form.institution.trim() || null,
         graduationYear: form.graduationYear ? Number(form.graduationYear) : null,
         experienceLevel: form.experienceLevel,
@@ -588,7 +652,23 @@ export function JobApplication() {
                   <select
                     id="qualification"
                     value={form.qualification}
-                    onChange={(e) => updateField('qualification', e.target.value)}
+                    onChange={(e) => {
+                      const nextQualification = e.target.value
+                      setForm((prev) => ({
+                        ...prev,
+                        qualification: nextQualification,
+                        itiTradeCategory: '',
+                        specialization: '',
+                        customSpecialization: '',
+                      }))
+                      if (errors.qualification || errors.specialization) {
+                        setErrors((prev) => ({
+                          ...prev,
+                          qualification: undefined,
+                          specialization: undefined,
+                        }))
+                      }
+                    }}
                     className={inputClass}
                   >
                     <option value="">Select qualification</option>
@@ -603,19 +683,157 @@ export function JobApplication() {
                   )}
                 </div>
 
+                {form.qualification === 'ITI' && (
+                  <div>
+                    <label htmlFor="itiTradeCategory" className={labelClass}>
+                      ITI Trade Category
+                    </label>
+                    <select
+                      id="itiTradeCategory"
+                      value={form.itiTradeCategory}
+                      onChange={(e) => {
+                        const nextCategory = e.target.value as ItiTradeCategory
+                        setForm((prev) => {
+                          const isEngineeringTrade = (
+                            ITI_ENGINEERING_TRADES as readonly string[]
+                          ).includes(prev.specialization)
+                          const isNonEngineeringTrade = (
+                            ITI_NON_ENGINEERING_TRADES as readonly string[]
+                          ).includes(prev.specialization)
+                          const keepTrade =
+                            nextCategory === '' ||
+                            prev.specialization === 'Other' ||
+                            (nextCategory === 'Engineering Trades' && isEngineeringTrade) ||
+                            (nextCategory === 'Non-Engineering Trades' && isNonEngineeringTrade)
+                          return {
+                            ...prev,
+                            itiTradeCategory: nextCategory,
+                            specialization: keepTrade ? prev.specialization : '',
+                            customSpecialization: keepTrade ? prev.customSpecialization : '',
+                          }
+                        })
+                      }}
+                      className={inputClass}
+                    >
+                      <option value="">All ITI Trades (Engineering &amp; Non-Engineering)</option>
+                      <option value="Engineering Trades">Engineering Trades</option>
+                      <option value="Non-Engineering Trades">Non-Engineering Trades</option>
+                    </select>
+                  </div>
+                )}
+
                 <div>
                   <label htmlFor="specialization" className={labelClass}>
-                    Specialization
+                    {form.qualification === 'ITI'
+                      ? 'ITI Trade / Specialization'
+                      : form.qualification === 'Diploma'
+                        ? 'Diploma Branch / Specialization'
+                        : 'Specialization'}
                   </label>
-                  <input
-                    id="specialization"
-                    type="text"
-                    value={form.specialization}
-                    onChange={(e) => updateField('specialization', e.target.value)}
-                    placeholder="e.g. Mechanical, Chemistry, Commerce"
-                    className={inputClass}
-                  />
+                  {form.qualification === 'ITI' ? (
+                    <select
+                      id="specialization"
+                      value={form.specialization}
+                      onChange={(e) => {
+                        const nextTrade = e.target.value
+                        const isEngineering = (
+                          ITI_ENGINEERING_TRADES as readonly string[]
+                        ).includes(nextTrade)
+                        const isNonEngineering = (
+                          ITI_NON_ENGINEERING_TRADES as readonly string[]
+                        ).includes(nextTrade)
+                        setForm((prev) => ({
+                          ...prev,
+                          specialization: nextTrade,
+                          customSpecialization:
+                            nextTrade === 'Other' ? prev.customSpecialization : '',
+                          itiTradeCategory: isEngineering
+                            ? 'Engineering Trades'
+                            : isNonEngineering
+                              ? 'Non-Engineering Trades'
+                              : prev.itiTradeCategory,
+                        }))
+                      }}
+                      className={inputClass}
+                    >
+                      <option value="">Select ITI trade</option>
+                      {form.itiTradeCategory !== 'Non-Engineering Trades' && (
+                        <optgroup label="Engineering Trades">
+                          {ITI_ENGINEERING_TRADES.map((trade) => (
+                            <option key={trade} value={trade}>
+                              {trade}
+                            </option>
+                          ))}
+                        </optgroup>
+                      )}
+                      {form.itiTradeCategory !== 'Engineering Trades' && (
+                        <optgroup label="Non-Engineering Trades">
+                          {ITI_NON_ENGINEERING_TRADES.map((trade) => (
+                            <option key={trade} value={trade}>
+                              {trade}
+                            </option>
+                          ))}
+                        </optgroup>
+                      )}
+                      <option value="Other">Other</option>
+                    </select>
+                  ) : form.qualification === 'Diploma' ? (
+                    <select
+                      id="specialization"
+                      value={form.specialization}
+                      onChange={(e) => {
+                        const nextBranch = e.target.value
+                        setForm((prev) => ({
+                          ...prev,
+                          specialization: nextBranch,
+                          customSpecialization:
+                            nextBranch === 'Other' ? prev.customSpecialization : '',
+                        }))
+                      }}
+                      className={inputClass}
+                    >
+                      <option value="">Select diploma branch</option>
+                      {DIPLOMA_BRANCHES.map((branch) => (
+                        <option key={branch} value={branch}>
+                          {branch}
+                        </option>
+                      ))}
+                      <option value="Other">Other</option>
+                    </select>
+                  ) : (
+                    <input
+                      id="specialization"
+                      type="text"
+                      value={form.specialization}
+                      onChange={(e) => updateField('specialization', e.target.value)}
+                      placeholder="e.g. Mechanical, Chemistry, Commerce"
+                      className={inputClass}
+                    />
+                  )}
                 </div>
+
+                {(form.qualification === 'ITI' || form.qualification === 'Diploma') &&
+                  form.specialization === 'Other' && (
+                    <div>
+                      <label htmlFor="customSpecialization" className={labelClass}>
+                        Specify {form.qualification === 'ITI' ? 'Trade' : 'Branch'}
+                      </label>
+                      <input
+                        id="customSpecialization"
+                        type="text"
+                        value={form.customSpecialization}
+                        onChange={(e) =>
+                          updateField('customSpecialization', e.target.value)
+                        }
+                        placeholder={
+                          form.qualification === 'ITI'
+                            ? 'Enter your ITI trade'
+                            : 'Enter your Diploma branch'
+                        }
+                        className={inputClass}
+                      />
+                    </div>
+                  )}
 
                 <div>
                   <label htmlFor="institution" className={labelClass}>

@@ -16,6 +16,7 @@ import {
 } from '../../components/admin/IndustryFormModal'
 import { Badge, Button, Card } from '../../components/ui'
 import { ApiError } from '../../services/api'
+import { toIndustryCard } from '../../utils/publicCatalog'
 import {
   createIndustry,
   deleteIndustry,
@@ -389,7 +390,14 @@ export function AdminIndustries() {
                   {ind.displayOrder}
                 </td>
                 <td className="px-4 py-3.5 font-semibold text-primary">
-                  {ind.name}
+                  <div className="flex items-center gap-3">
+                    <img
+                      src={toIndustryCard(ind).image}
+                      alt={ind.name}
+                      className="h-10 w-16 shrink-0 rounded-md border border-border object-cover"
+                    />
+                    <span>{ind.name}</span>
+                  </div>
                 </td>
                 <td className="max-w-xs px-4 py-3.5 text-text-secondary">
                   {ind.description}

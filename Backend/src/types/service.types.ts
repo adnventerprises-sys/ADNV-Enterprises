@@ -9,6 +9,7 @@ export interface ServiceResponse {
   shortDescription: string
   fullDescription: string
   iconName: string
+  imageUrl: string | null
   displayOrder: number
   status: ServiceStatus
   createdAt: string
@@ -34,6 +35,7 @@ export function toServiceResponse(service: PrismaService): ServiceResponse {
     shortDescription: service.shortDescription,
     fullDescription: service.fullDescription ?? service.shortDescription,
     iconName: service.iconName,
+    imageUrl: service.imageUrl ?? null,
     displayOrder: service.displayOrder,
     status: service.status === 'ACTIVE' ? 'Active' : 'Inactive',
     createdAt: service.createdAt.toISOString(),

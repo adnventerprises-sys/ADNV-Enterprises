@@ -7,6 +7,7 @@ export interface AdminServiceRecord {
   shortDescription: string
   fullDescription: string
   iconName: string
+  imageUrl: string | null
   displayOrder: number
   status: 'Active' | 'Inactive'
   createdAt: string
@@ -19,6 +20,7 @@ export interface AdminServiceInput {
   shortDescription: string
   fullDescription: string
   iconName: string
+  imageUrl: string | null
   displayOrder: number
   status: 'Active' | 'Inactive'
 }

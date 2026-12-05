@@ -63,6 +63,7 @@ function serviceData(input: CreateServiceInput | UpdateServiceInput) {
     shortDescription: input.shortDescription,
     fullDescription: input.fullDescription || input.shortDescription,
     iconName: input.iconName,
+    imageUrl: input.imageUrl ?? null,
     displayOrder: input.displayOrder,
     status: statusToDatabase(input.status),
   }

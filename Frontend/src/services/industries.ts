@@ -6,6 +6,7 @@ export interface IndustryRecord {
   slug: string
   description: string
   iconName: string
+  imageUrl: string | null
   exampleRoles: string[]
   displayOrder: number
   status: 'Active' | 'Inactive'
@@ -18,6 +19,7 @@ export interface IndustryInput {
   slug: string
   description: string
   iconName: string
+  imageUrl: string | null
   exampleRoles: string[]
   displayOrder: number
   status: 'Active' | 'Inactive'

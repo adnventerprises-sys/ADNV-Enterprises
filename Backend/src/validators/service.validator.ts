@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { catalogImageUrlSchema } from './catalogImage.validator.js'
 
 const serviceStatusSchema = z.enum(['Active', 'Inactive'])
 
@@ -8,6 +9,7 @@ const serviceFields = {
   shortDescription: z.string().trim().min(1).max(250),
   fullDescription: z.string().trim().max(600).optional().default(''),
   iconName: z.enum(['Users', 'UserCheck', 'Wallet', 'Building2', 'GraduationCap', 'Factory']),
+  imageUrl: catalogImageUrlSchema,
   displayOrder: z.coerce.number().int().min(1),
 }
 

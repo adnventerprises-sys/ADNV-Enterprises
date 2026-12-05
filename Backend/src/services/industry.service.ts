@@ -178,6 +178,7 @@ export async function createIndustry(input: CreateIndustryInput) {
         return transaction.industry.create({
           data: {
             ...input,
+            imageUrl: input.imageUrl ?? null,
             status: statusToDatabase(input.status),
           },
         })
@@ -204,6 +205,7 @@ export async function updateIndustry(id: string, input: UpdateIndustryInput) {
           where: { id },
           data: {
             ...input,
+            imageUrl: input.imageUrl ?? null,
             status: statusToDatabase(input.status),
           },
         })

@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { catalogImageUrlSchema } from './catalogImage.validator.js'
 
 const industryStatusSchema = z.enum(['Active', 'Inactive'])
 
@@ -7,6 +8,7 @@ const industryFields = {
   slug: z.string().trim().min(1).max(80).transform((slug) => slug.toLowerCase()),
   description: z.string().trim().min(1).max(300),
   iconName: z.enum(['Factory', 'FlaskConical', 'Pill', 'Headphones', 'Briefcase', 'Building2']),
+  imageUrl: catalogImageUrlSchema,
   exampleRoles: z
     .array(z.string().trim().min(1))
     .default([])

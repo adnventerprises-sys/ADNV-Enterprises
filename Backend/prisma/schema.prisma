@@ -543,6 +543,7 @@ model Industry {
   slug          String        @unique @db.VarChar(80)
   description   String        @db.VarChar(300)
   iconName      String        @db.VarChar(80)
+  imageUrl      String?       @db.Text
   exampleRoles  String[]      @default([])
   displayOrder  Int
   status        CatalogStatus @default(ACTIVE)
@@ -560,6 +561,7 @@ model Service {
   shortDescription String        @db.VarChar(250)
   fullDescription  String?       @db.VarChar(600)
   iconName         String        @db.VarChar(80)
+  imageUrl         String?       @db.Text
   displayOrder     Int
   status           CatalogStatus @default(ACTIVE)
   createdAt        DateTime      @default(now()) @db.Timestamptz(6)

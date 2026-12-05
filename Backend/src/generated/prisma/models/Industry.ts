@@ -40,6 +40,7 @@ export type IndustryMinAggregateOutputType = {
   slug: string | null
   description: string | null
   iconName: string | null
+  imageUrl: string | null
   displayOrder: number | null
   status: $Enums.CatalogStatus | null
   createdAt: Date | null
@@ -52,6 +53,7 @@ export type IndustryMaxAggregateOutputType = {
   slug: string | null
   description: string | null
   iconName: string | null
+  imageUrl: string | null
   displayOrder: number | null
   status: $Enums.CatalogStatus | null
   createdAt: Date | null
@@ -64,6 +66,7 @@ export type IndustryCountAggregateOutputType = {
   slug: number
   description: number
   iconName: number
+  imageUrl: number
   exampleRoles: number
   displayOrder: number
   status: number
@@ -87,6 +90,7 @@ export type IndustryMinAggregateInputType = {
   slug?: true
   description?: true
   iconName?: true
+  imageUrl?: true
   displayOrder?: true
   status?: true
   createdAt?: true
@@ -99,6 +103,7 @@ export type IndustryMaxAggregateInputType = {
   slug?: true
   description?: true
   iconName?: true
+  imageUrl?: true
   displayOrder?: true
   status?: true
   createdAt?: true
@@ -111,6 +116,7 @@ export type IndustryCountAggregateInputType = {
   slug?: true
   description?: true
   iconName?: true
+  imageUrl?: true
   exampleRoles?: true
   displayOrder?: true
   status?: true
@@ -211,6 +217,7 @@ export type IndustryGroupByOutputType = {
   slug: string
   description: string
   iconName: string
+  imageUrl: string | null
   exampleRoles: string[]
   displayOrder: number
   status: $Enums.CatalogStatus
@@ -247,6 +254,7 @@ export type IndustryWhereInput = {
   slug?: Prisma.StringFilter<"Industry"> | string
   description?: Prisma.StringFilter<"Industry"> | string
   iconName?: Prisma.StringFilter<"Industry"> | string
+  imageUrl?: Prisma.StringNullableFilter<"Industry"> | string | null
   exampleRoles?: Prisma.StringNullableListFilter<"Industry">
   displayOrder?: Prisma.IntFilter<"Industry"> | number
   status?: Prisma.EnumCatalogStatusFilter<"Industry"> | $Enums.CatalogStatus
@@ -260,6 +268,7 @@ export type IndustryOrderByWithRelationInput = {
   slug?: Prisma.SortOrder
   description?: Prisma.SortOrder
   iconName?: Prisma.SortOrder
+  imageUrl?: Prisma.SortOrderInput | Prisma.SortOrder
   exampleRoles?: Prisma.SortOrder
   displayOrder?: Prisma.SortOrder
   status?: Prisma.SortOrder
@@ -276,6 +285,7 @@ export type IndustryWhereUniqueInput = Prisma.AtLeast<{
   name?: Prisma.StringFilter<"Industry"> | string
   description?: Prisma.StringFilter<"Industry"> | string
   iconName?: Prisma.StringFilter<"Industry"> | string
+  imageUrl?: Prisma.StringNullableFilter<"Industry"> | string | null
   exampleRoles?: Prisma.StringNullableListFilter<"Industry">
   displayOrder?: Prisma.IntFilter<"Industry"> | number
   status?: Prisma.EnumCatalogStatusFilter<"Industry"> | $Enums.CatalogStatus
@@ -289,6 +299,7 @@ export type IndustryOrderByWithAggregationInput = {
   slug?: Prisma.SortOrder
   description?: Prisma.SortOrder
   iconName?: Prisma.SortOrder
+  imageUrl?: Prisma.SortOrderInput | Prisma.SortOrder
   exampleRoles?: Prisma.SortOrder
   displayOrder?: Prisma.SortOrder
   status?: Prisma.SortOrder
@@ -310,6 +321,7 @@ export type IndustryScalarWhereWithAggregatesInput = {
   slug?: Prisma.StringWithAggregatesFilter<"Industry"> | string
   description?: Prisma.StringWithAggregatesFilter<"Industry"> | string
   iconName?: Prisma.StringWithAggregatesFilter<"Industry"> | string
+  imageUrl?: Prisma.StringNullableWithAggregatesFilter<"Industry"> | string | null
   exampleRoles?: Prisma.StringNullableListFilter<"Industry">
   displayOrder?: Prisma.IntWithAggregatesFilter<"Industry"> | number
   status?: Prisma.EnumCatalogStatusWithAggregatesFilter<"Industry"> | $Enums.CatalogStatus
@@ -323,6 +335,7 @@ export type IndustryCreateInput = {
   slug: string
   description: string
   iconName: string
+  imageUrl?: string | null
   exampleRoles?: Prisma.IndustryCreateexampleRolesInput | string[]
   displayOrder: number
   status?: $Enums.CatalogStatus
@@ -336,6 +349,7 @@ export type IndustryUncheckedCreateInput = {
   slug: string
   description: string
   iconName: string
+  imageUrl?: string | null
   exampleRoles?: Prisma.IndustryCreateexampleRolesInput | string[]
   displayOrder: number
   status?: $Enums.CatalogStatus
@@ -349,6 +363,7 @@ export type IndustryUpdateInput = {
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.StringFieldUpdateOperationsInput | string
   iconName?: Prisma.StringFieldUpdateOperationsInput | string
+  imageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   exampleRoles?: Prisma.IndustryUpdateexampleRolesInput | string[]
   displayOrder?: Prisma.IntFieldUpdateOperationsInput | number
   status?: Prisma.EnumCatalogStatusFieldUpdateOperationsInput | $Enums.CatalogStatus
@@ -362,6 +377,7 @@ export type IndustryUncheckedUpdateInput = {
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.StringFieldUpdateOperationsInput | string
   iconName?: Prisma.StringFieldUpdateOperationsInput | string
+  imageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   exampleRoles?: Prisma.IndustryUpdateexampleRolesInput | string[]
   displayOrder?: Prisma.IntFieldUpdateOperationsInput | number
   status?: Prisma.EnumCatalogStatusFieldUpdateOperationsInput | $Enums.CatalogStatus
@@ -375,6 +391,7 @@ export type IndustryCreateManyInput = {
   slug: string
   description: string
   iconName: string
+  imageUrl?: string | null
   exampleRoles?: Prisma.IndustryCreateexampleRolesInput | string[]
   displayOrder: number
   status?: $Enums.CatalogStatus
@@ -388,6 +405,7 @@ export type IndustryUpdateManyMutationInput = {
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.StringFieldUpdateOperationsInput | string
   iconName?: Prisma.StringFieldUpdateOperationsInput | string
+  imageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   exampleRoles?: Prisma.IndustryUpdateexampleRolesInput | string[]
   displayOrder?: Prisma.IntFieldUpdateOperationsInput | number
   status?: Prisma.EnumCatalogStatusFieldUpdateOperationsInput | $Enums.CatalogStatus
@@ -401,6 +419,7 @@ export type IndustryUncheckedUpdateManyInput = {
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.StringFieldUpdateOperationsInput | string
   iconName?: Prisma.StringFieldUpdateOperationsInput | string
+  imageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   exampleRoles?: Prisma.IndustryUpdateexampleRolesInput | string[]
   displayOrder?: Prisma.IntFieldUpdateOperationsInput | number
   status?: Prisma.EnumCatalogStatusFieldUpdateOperationsInput | $Enums.CatalogStatus
@@ -414,6 +433,7 @@ export type IndustryCountOrderByAggregateInput = {
   slug?: Prisma.SortOrder
   description?: Prisma.SortOrder
   iconName?: Prisma.SortOrder
+  imageUrl?: Prisma.SortOrder
   exampleRoles?: Prisma.SortOrder
   displayOrder?: Prisma.SortOrder
   status?: Prisma.SortOrder
@@ -431,6 +451,7 @@ export type IndustryMaxOrderByAggregateInput = {
   slug?: Prisma.SortOrder
   description?: Prisma.SortOrder
   iconName?: Prisma.SortOrder
+  imageUrl?: Prisma.SortOrder
   displayOrder?: Prisma.SortOrder
   status?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -443,6 +464,7 @@ export type IndustryMinOrderByAggregateInput = {
   slug?: Prisma.SortOrder
   description?: Prisma.SortOrder
   iconName?: Prisma.SortOrder
+  imageUrl?: Prisma.SortOrder
   displayOrder?: Prisma.SortOrder
   status?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -474,6 +496,7 @@ export type IndustrySelect<ExtArgs extends runtime.Types.Extensions.InternalArgs
   slug?: boolean
   description?: boolean
   iconName?: boolean
+  imageUrl?: boolean
   exampleRoles?: boolean
   displayOrder?: boolean
   status?: boolean
@@ -487,6 +510,7 @@ export type IndustrySelectCreateManyAndReturn<ExtArgs extends runtime.Types.Exte
   slug?: boolean
   description?: boolean
   iconName?: boolean
+  imageUrl?: boolean
   exampleRoles?: boolean
   displayOrder?: boolean
   status?: boolean
@@ -500,6 +524,7 @@ export type IndustrySelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Exte
   slug?: boolean
   description?: boolean
   iconName?: boolean
+  imageUrl?: boolean
   exampleRoles?: boolean
   displayOrder?: boolean
   status?: boolean
@@ -513,6 +538,7 @@ export type IndustrySelectScalar = {
   slug?: boolean
   description?: boolean
   iconName?: boolean
+  imageUrl?: boolean
   exampleRoles?: boolean
   displayOrder?: boolean
   status?: boolean
@@ -520,7 +546,7 @@ export type IndustrySelectScalar = {
   updatedAt?: boolean
 }
 
-export type IndustryOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "name" | "slug" | "description" | "iconName" | "exampleRoles" | "displayOrder" | "status" | "createdAt" | "updatedAt", ExtArgs["result"]["industry"]>
+export type IndustryOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "name" | "slug" | "description" | "iconName" | "imageUrl" | "exampleRoles" | "displayOrder" | "status" | "createdAt" | "updatedAt", ExtArgs["result"]["industry"]>
 
 export type $IndustryPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "Industry"
@@ -531,6 +557,7 @@ export type $IndustryPayload<ExtArgs extends runtime.Types.Extensions.InternalAr
     slug: string
     description: string
     iconName: string
+    imageUrl: string | null
     exampleRoles: string[]
     displayOrder: number
     status: $Enums.CatalogStatus
@@ -964,6 +991,7 @@ export interface IndustryFieldRefs {
   readonly slug: Prisma.FieldRef<"Industry", 'String'>
   readonly description: Prisma.FieldRef<"Industry", 'String'>
   readonly iconName: Prisma.FieldRef<"Industry", 'String'>
+  readonly imageUrl: Prisma.FieldRef<"Industry", 'String'>
   readonly exampleRoles: Prisma.FieldRef<"Industry", 'String[]'>
   readonly displayOrder: Prisma.FieldRef<"Industry", 'Int'>
   readonly status: Prisma.FieldRef<"Industry", 'CatalogStatus'>

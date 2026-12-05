@@ -8,6 +8,7 @@ export interface IndustryResponse {
   slug: string
   description: string
   iconName: string
+  imageUrl: string | null
   exampleRoles: string[]
   displayOrder: number
   status: IndustryStatus
@@ -33,6 +34,7 @@ export function toIndustryResponse(industry: PrismaIndustry): IndustryResponse {
     slug: industry.slug,
     description: industry.description,
     iconName: industry.iconName,
+    imageUrl: industry.imageUrl ?? null,
     exampleRoles: industry.exampleRoles,
     displayOrder: industry.displayOrder,
     status: industry.status === 'ACTIVE' ? 'Active' : 'Inactive',

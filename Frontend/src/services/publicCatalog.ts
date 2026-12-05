@@ -7,6 +7,7 @@ export interface PublicServiceRecord {
   shortDescription: string
   fullDescription: string
   iconName: string
+  imageUrl?: string | null
   displayOrder: number
   status: 'Active' | 'Inactive'
 }
@@ -17,6 +18,7 @@ export interface PublicIndustryRecord {
   slug: string
   description: string
   iconName: string
+  imageUrl?: string | null
   exampleRoles: string[]
   displayOrder: number
   status: 'Active' | 'Inactive'

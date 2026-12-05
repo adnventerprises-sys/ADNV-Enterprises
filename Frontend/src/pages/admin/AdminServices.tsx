@@ -15,6 +15,7 @@ import {
   type AdminServiceItem,
 } from '../../components/admin/ServiceFormModal'
 import { Badge, Button, Card } from '../../components/ui'
+import { toServiceCard } from '../../utils/publicCatalog'
 import {
   createAdminService,
   deleteAdminService,
@@ -279,7 +280,14 @@ export function AdminServices() {
                   {srv.displayOrder}
                 </td>
                 <td className="px-4 py-3.5 font-semibold text-primary">
-                  {srv.name}
+                  <div className="flex items-center gap-3">
+                    <img
+                      src={toServiceCard(srv).image}
+                      alt={srv.name}
+                      className="h-10 w-16 shrink-0 rounded-md border border-border object-cover"
+                    />
+                    <span>{srv.name}</span>
+                  </div>
                 </td>
                 <td className="max-w-md px-4 py-3.5 text-text-secondary">
                   {srv.shortDescription}
