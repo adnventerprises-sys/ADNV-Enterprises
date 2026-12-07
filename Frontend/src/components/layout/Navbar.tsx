@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, NavLink, useLocation } from 'react-router-dom'
-import { Briefcase, ChevronDown, Menu, X } from 'lucide-react'
+import { ChevronDown, Menu, X } from 'lucide-react'
+import adnvLogo from '../../assets/adnv-logo.jpg'
 import { Button, Container } from '../ui'
 import {
   getPublicIndustries,
@@ -140,16 +141,14 @@ export function Navbar() {
           {/* Logo */}
           <Link
             to="/"
-            className="flex shrink-0 items-center gap-2.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 rounded-md"
+            aria-label="ADNV Enterprises Home"
+            className="flex shrink-0 items-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 rounded-md"
           >
-            <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-primary text-white">
-              <Briefcase className="h-5 w-5" aria-hidden="true" />
-            </span>
-            <span className="flex flex-col leading-none">
-              <span className="text-base font-bold tracking-tight text-primary sm:text-lg">
-                ADNV <span className="text-secondary">Enterprises</span>
-              </span>
-            </span>
+            <img
+              src={adnvLogo}
+              alt="ADNV Enterprises"
+              className="h-14 w-auto object-contain mix-blend-multiply"
+            />
           </Link>
 
           {/* Desktop Navigation */}

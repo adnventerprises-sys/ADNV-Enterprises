@@ -95,7 +95,7 @@ export function Footer() {
 
         <div className="mt-10 flex flex-col items-center justify-between gap-3 border-t border-white/15 pt-6 text-xs text-white/70 sm:flex-row">
           <p>&copy; {year} ADNV Enterprises. All rights reserved.</p>
-          <p>Recruitment &amp; Placement Services</p>
+          <p>Sponsored by: Quantum Digital Labs Pvt Ltd</p>
         </div>
       </Container>
     </footer>
