@@ -27,7 +27,7 @@ const envSchema = z.object({
   EMAIL_LOGO_URL: z
     .string()
     .url()
-    .default('https://adnv-backend.vercel.app/brand/adnv-logo.jpg'),
+    .default('https://adnventerprises.in/brand/adnv-logo.jpg'),
   ADMIN_APPLICATION_NOTIFICATION_EMAIL: z
     .string()
     .email()

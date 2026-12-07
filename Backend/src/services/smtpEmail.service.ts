@@ -1,5 +1,7 @@
 import nodemailer from 'nodemailer'
+import { ADNV_LOGO_JPEG_BUFFER } from '../assets/adnvLogo.js'
 import { env } from '../config/env.js'
+import { ADNV_LOGO_CID, ADNV_LOGO_CID_SRC } from './emailBrandLayout.service.js'
 
 export type EmailDeliveryStatus = 'sent' | 'not_configured' | 'failed'
 export type EmailRecipientType = 'admin' | 'candidate' | 'employer' | 'submitter'
@@ -94,6 +96,19 @@ export async function sendSmtpEmail(details: {
   const sender = getConfiguredSenderIdentity()
   if (!transporter || !sender) return 'not_configured'
 
+  const inlineLogoAttachment = details.html?.includes(ADNV_LOGO_CID_SRC)
+    ? [
+        {
+          filename: 'adnv-logo.jpg',
+          content: ADNV_LOGO_JPEG_BUFFER,
+          cid: ADNV_LOGO_CID,
+          contentType: 'image/jpeg',
+          contentDisposition: 'inline' as const,
+        },
+      ]
+    : []
+  const attachments = [...inlineLogoAttachment, ...(details.attachments ?? [])]
+
   for (let attempt = 0; attempt < 3; attempt += 1) {
     try {
       await transporter.sendMail({
@@ -103,7 +118,7 @@ export async function sendSmtpEmail(details: {
         subject: details.subject,
         text: details.text,
         ...(details.html ? { html: details.html } : {}),
-        ...(details.attachments ? { attachments: details.attachments } : {}),
+        ...(attachments.length > 0 ? { attachments } : {}),
       })
       return 'sent'
     } catch (error) {

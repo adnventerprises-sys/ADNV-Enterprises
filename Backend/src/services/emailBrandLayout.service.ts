@@ -139,8 +139,11 @@ function getCalloutPalette(tone: CalloutTone): {
   }
 }
 
+export const ADNV_LOGO_CID = 'adnv-logo@adnventerprises.in'
+export const ADNV_LOGO_CID_SRC = `cid:${ADNV_LOGO_CID}`
+
 export function getResolvedLogoUrl(overrideUrl?: string): string {
-  return overrideUrl ?? env.EMAIL_LOGO_URL
+  return overrideUrl ?? ADNV_LOGO_CID_SRC
 }
 
 export function renderAdnvBrandedEmail(options: BrandedEmailOptions): RenderedEmailContent {
