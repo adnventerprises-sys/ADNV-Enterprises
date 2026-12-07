@@ -1,10 +1,14 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import {
   Building2,
+  Check,
   ChevronDown,
+  Copy,
   ExternalLink,
+  Mail,
   MapPin,
   Navigation,
+  Phone,
   Users,
 } from 'lucide-react'
 import corporateImg from '../../assets/industries/corporate.jpg'
@@ -33,6 +37,127 @@ const FAQS = [
       'Use the contact enquiry form or the verified contact information published on this page.',
   },
 ] as const
+
+const CONTACT_EMAIL = 'adnventerprises@gmail.com'
+const CONTACT_PHONE = '7702770893'
+const CONTACT_PHONE_E164 = '+917702770893'
+const GMAIL_COMPOSE_URL = `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(CONTACT_EMAIL)}`
+
+function ContactDetailsLinks() {
+  const [copiedField, setCopiedField] = useState<'email' | 'phone' | null>(null)
+  const timeoutRef = useRef<number | null>(null)
+
+  useEffect(() => {
+    return () => {
+      if (timeoutRef.current !== null) {
+        window.clearTimeout(timeoutRef.current)
+      }
+    }
+  }, [])
+
+  const copyValue = async (field: 'email' | 'phone', value: string) => {
+    try {
+      await navigator.clipboard.writeText(value)
+    } catch {
+      const textarea = document.createElement('textarea')
+      textarea.value = value
+      textarea.setAttribute('readonly', '')
+      textarea.style.position = 'fixed'
+      textarea.style.opacity = '0'
+      document.body.appendChild(textarea)
+      textarea.select()
+      document.execCommand('copy')
+      document.body.removeChild(textarea)
+    }
+
+    setCopiedField(field)
+    if (timeoutRef.current !== null) {
+      window.clearTimeout(timeoutRef.current)
+    }
+    timeoutRef.current = window.setTimeout(() => {
+      setCopiedField(null)
+    }, 2000)
+  }
+
+  return (
+    <div className="mt-2.5 space-y-2 text-sm">
+      <div className="flex flex-wrap items-center gap-2">
+        <a
+          href={`mailto:${CONTACT_EMAIL}`}
+          onClick={() => {
+            void copyValue('email', CONTACT_EMAIL)
+          }}
+          className="inline-flex items-center gap-2 font-medium text-secondary hover:underline"
+        >
+          <Mail className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+          <span>{CONTACT_EMAIL}</span>
+        </a>
+        <a
+          href={GMAIL_COMPOSE_URL}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="inline-flex items-center gap-1 rounded-md border border-border bg-background px-2 py-0.5 text-xs font-medium text-text-secondary transition-colors hover:border-secondary/40 hover:text-secondary"
+        >
+          <span>Gmail</span>
+          <ExternalLink className="h-3 w-3" aria-hidden="true" />
+        </a>
+        <button
+          type="button"
+          onClick={() => {
+            void copyValue('email', CONTACT_EMAIL)
+          }}
+          aria-label="Copy email address"
+          className="inline-flex items-center gap-1 rounded-md border border-border bg-background px-2 py-0.5 text-xs font-medium text-text-secondary transition-colors hover:border-secondary/40 hover:text-secondary"
+        >
+          {copiedField === 'email' ? (
+            <>
+              <Check className="h-3 w-3 text-success" aria-hidden="true" />
+              <span className="text-success">Copied</span>
+            </>
+          ) : (
+            <>
+              <Copy className="h-3 w-3" aria-hidden="true" />
+              <span>Copy</span>
+            </>
+          )}
+        </button>
+      </div>
+
+      <div className="flex flex-wrap items-center gap-2">
+        <a
+          href={`tel:${CONTACT_PHONE_E164}`}
+          onClick={() => {
+            void copyValue('phone', CONTACT_PHONE)
+          }}
+          className="inline-flex items-center gap-2 font-medium text-secondary hover:underline"
+        >
+          <Phone className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+          <span>{CONTACT_PHONE}</span>
+        </a>
+        <button
+          type="button"
+          onClick={() => {
+            void copyValue('phone', CONTACT_PHONE)
+          }}
+          aria-label="Copy phone number"
+          className="inline-flex items-center gap-1 rounded-md border border-border bg-background px-2 py-0.5 text-xs font-medium text-text-secondary transition-colors hover:border-secondary/40 hover:text-secondary"
+        >
+          {copiedField === 'phone' ? (
+            <>
+              <Check className="h-3 w-3 text-success" aria-hidden="true" />
+              <span className="text-success">Copied</span>
+            </>
+          ) : (
+            <>
+              <Copy className="h-3 w-3" aria-hidden="true" />
+              <span>Copy</span>
+            </>
+          )}
+        </button>
+      </div>
+    </div>
+  )
+}
 
 export function Contact() {
   const [openFaqIndex, setOpenFaqIndex] = useState<number | null>(0)
@@ -114,9 +239,7 @@ export function Contact() {
                   <p className="mt-1 text-sm text-text-secondary">
                     For employer recruitment and staffing enquiries.
                   </p>
-                  <p className="mt-1.5 text-xs font-medium text-text-secondary">
-                    Contact details to be updated
-                  </p>
+                  <ContactDetailsLinks />
                 </div>
               </Card>
 
@@ -131,9 +254,7 @@ export function Contact() {
                   <p className="mt-1 text-sm text-text-secondary">
                     For job opportunities and application-related enquiries.
                   </p>
-                  <p className="mt-1.5 text-xs font-medium text-text-secondary">
-                    Contact details to be updated
-                  </p>
+                  <ContactDetailsLinks />
                 </div>
               </Card>
 
