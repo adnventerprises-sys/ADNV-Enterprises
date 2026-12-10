@@ -39,12 +39,28 @@ const FAQS = [
 ] as const
 
 const CONTACT_EMAIL = 'adnventerprises@gmail.com'
-const CONTACT_PHONE = '7702770893'
-const CONTACT_PHONE_E164 = '+917702770893'
+const CONTACT_PHONES = [
+  {
+    id: 'mobile',
+    display: '7702770893',
+    href: 'tel:+917702770893',
+    copyText: '7702770893',
+    ariaLabel: 'Copy phone number 7702770893',
+  },
+  {
+    id: 'landline',
+    display: '+914031987113',
+    href: 'tel:+914031987113',
+    copyText: '+914031987113',
+    ariaLabel: 'Copy phone number +914031987113',
+  },
+] as const
 const GMAIL_COMPOSE_URL = `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(CONTACT_EMAIL)}`
 
+type CopiedField = 'email' | (typeof CONTACT_PHONES)[number]['id'] | null
+
 function ContactDetailsLinks() {
-  const [copiedField, setCopiedField] = useState<'email' | 'phone' | null>(null)
+  const [copiedField, setCopiedField] = useState<CopiedField>(null)
   const timeoutRef = useRef<number | null>(null)
 
   useEffect(() => {
@@ -55,7 +71,7 @@ function ContactDetailsLinks() {
     }
   }, [])
 
-  const copyValue = async (field: 'email' | 'phone', value: string) => {
+  const copyValue = async (field: Exclude<CopiedField, null>, value: string) => {
     try {
       await navigator.clipboard.writeText(value)
     } catch {
@@ -123,38 +139,40 @@ function ContactDetailsLinks() {
         </button>
       </div>
 
-      <div className="flex flex-wrap items-center gap-2">
-        <a
-          href={`tel:${CONTACT_PHONE_E164}`}
-          onClick={() => {
-            void copyValue('phone', CONTACT_PHONE)
-          }}
-          className="inline-flex items-center gap-2 font-medium text-secondary hover:underline"
-        >
-          <Phone className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-          <span>{CONTACT_PHONE}</span>
-        </a>
-        <button
-          type="button"
-          onClick={() => {
-            void copyValue('phone', CONTACT_PHONE)
-          }}
-          aria-label="Copy phone number"
-          className="inline-flex items-center gap-1 rounded-md border border-border bg-background px-2 py-0.5 text-xs font-medium text-text-secondary transition-colors hover:border-secondary/40 hover:text-secondary"
-        >
-          {copiedField === 'phone' ? (
-            <>
-              <Check className="h-3 w-3 text-success" aria-hidden="true" />
-              <span className="text-success">Copied</span>
-            </>
-          ) : (
-            <>
-              <Copy className="h-3 w-3" aria-hidden="true" />
-              <span>Copy</span>
-            </>
-          )}
-        </button>
-      </div>
+      {CONTACT_PHONES.map((phone) => (
+        <div key={phone.id} className="flex flex-wrap items-center gap-2">
+          <a
+            href={phone.href}
+            onClick={() => {
+              void copyValue(phone.id, phone.copyText)
+            }}
+            className="inline-flex items-center gap-2 font-medium text-secondary hover:underline"
+          >
+            <Phone className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+            <span>{phone.display}</span>
+          </a>
+          <button
+            type="button"
+            onClick={() => {
+              void copyValue(phone.id, phone.copyText)
+            }}
+            aria-label={phone.ariaLabel}
+            className="inline-flex items-center gap-1 rounded-md border border-border bg-background px-2 py-0.5 text-xs font-medium text-text-secondary transition-colors hover:border-secondary/40 hover:text-secondary"
+          >
+            {copiedField === phone.id ? (
+              <>
+                <Check className="h-3 w-3 text-success" aria-hidden="true" />
+                <span className="text-success">Copied</span>
+              </>
+            ) : (
+              <>
+                <Copy className="h-3 w-3" aria-hidden="true" />
+                <span>Copy</span>
+              </>
+            )}
+          </button>
+        </div>
+      ))}
     </div>
   )
 }

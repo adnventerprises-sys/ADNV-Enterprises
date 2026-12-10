@@ -7,3 +7,8 @@ export {
   type SectionHeadingAlign,
   type SectionHeadingProps,
 } from './SectionHeading'
+export {
+  WhatsAppButton,
+  buildWhatsAppUrl,
+  type WhatsAppButtonProps,
+} from './WhatsAppButton'
